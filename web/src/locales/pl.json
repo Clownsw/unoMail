@@ -2408,7 +2408,7 @@
   "Added when the model judges a message phishing": "Dodawane, gdy model uzna wiadomość za phishing",
   "Limits for this mailbox": "Limity tej skrzynki",
   "These override the server policy for this mailbox only.": "Zastępują politykę serwera tylko dla tej skrzynki.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Dotyczy każdej skrzynki, chyba że ma ona własne limity. Polityka tworzenia nie wyłącza istniejących aktywnych adresów.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Dotyczy każdej skrzynki, chyba że ma własne limity. Wyłączenie skrzynki wyłącza również istniejące aktywne adresy.",
   "How many masked addresses each mailbox may have.": "Ile adresów maskowanych może mieć każda skrzynka.",
   "No new masked addresses can be created on these domains.": "W tych domenach nie można tworzyć nowych adresów maskowanych.",
   "Mailbox": "Skrzynka",

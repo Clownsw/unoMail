@@ -2408,7 +2408,7 @@
   "Added when the model judges a message phishing": "Додаються, коли модель вважає лист фішингом",
   "Limits for this mailbox": "Обмеження цієї скриньки",
   "These override the server policy for this mailbox only.": "Вони замінюють політику сервера лише для цієї скриньки.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Застосовується до кожної скриньки, якщо вона не має власних обмежень. Політика створення не вимикає наявні активні адреси.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Застосовується до кожної скриньки, якщо вона не має власних обмежень. Вимкнення скриньки також вимикає її наявні активні адреси.",
   "How many masked addresses each mailbox may have.": "Скільки маскованих адрес може мати кожна скринька.",
   "No new masked addresses can be created on these domains.": "У цих доменах не можна створювати нові масковані адреси.",
   "Mailbox": "Поштова скринька",

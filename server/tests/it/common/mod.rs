@@ -72,9 +72,13 @@ impl TestEnv {
     }
 
     pub async fn account_with(&self, email: &str, role: Role, quota_bytes: Option<i64>) -> Account {
-        directory::create_account(&self.app, NewAccount { email, password: PASSWORD, display_name: "", role, quota_bytes })
+        let account = directory::create_account(&self.app, NewAccount { email, password: PASSWORD, display_name: "", role, quota_bytes })
             .await
-            .unwrap()
+            .unwrap();
+        // Real accounts start opted out; fixtures grant a quota so mask tests can create.
+        sqlx::query("INSERT INTO masked_account_policy(account_id,max_masks) VALUES(?,100) ON CONFLICT(account_id) DO UPDATE SET max_masks=100")
+            .bind(account.id).execute(&self.app.db).await.unwrap();
+        account
     }
 
     pub async fn alias(&self, source: &str, destinations: &[&str]) {

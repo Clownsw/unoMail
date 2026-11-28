@@ -2264,7 +2264,7 @@
   "Added when the model judges a message phishing": "模型判定邮件为钓鱼时加上",
   "Limits for this mailbox": "此邮箱的限额",
   "These override the server policy for this mailbox only.": "仅对此邮箱覆盖服务器策略。",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "适用于所有未设置自身限额的邮箱。创建策略不会停用现有的有效地址。",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "适用于所有未设置自身限额的邮箱。禁用某个邮箱也会禁用其现有的活跃地址。",
   "How many masked addresses each mailbox may have.": "每个邮箱可拥有的隐藏地址数量。",
   "No new masked addresses can be created on these domains.": "无法在这些域名上创建新的隐藏地址。",
   "Mailbox": "邮箱",

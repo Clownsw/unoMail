@@ -2312,7 +2312,7 @@
   "Added when the model judges a message phishing": "Hozzáadódik, ha a modell adathalászatnak ítél egy levelet",
   "Limits for this mailbox": "A postafiók korlátai",
   "These override the server policy for this mailbox only.": "Ezek csak ennél a postafióknál írják felül a kiszolgáló szabályzatát.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Minden postafiókra vonatkozik, kivéve ha saját korlátai vannak. A létrehozási szabályzat nem kapcsolja ki a meglévő aktív címeket.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Minden postafiókra vonatkozik, kivéve ha saját korlátai vannak. A postafiók letiltása a meglévő aktív címeit is letiltja.",
   "How many masked addresses each mailbox may have.": "Hány maszkolt címe lehet egy postafióknak.",
   "No new masked addresses can be created on these domains.": "Ezeken a tartományokon nem hozható létre új maszkolt cím.",
   "Mailbox": "Postafiók",

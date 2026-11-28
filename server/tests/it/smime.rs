@@ -58,7 +58,8 @@ async fn signed_and_encrypted_mail_round_trip() {
     let bob_p12 = p12("bob@example.org", "secret");
     assert_eq!(bob_api.put("/api/me/smime", json!({ "file": b64(&bob_p12), "password": "wrong" })).await.status, StatusCode::BAD_REQUEST);
     let others = p12("eve@example.org", "x");
-    assert!(bob_api.put("/api/me/smime", json!({ "file": b64(&others), "password": "x" })).await.text.contains("not for bob@example.org"));
+    let rejected = bob_api.put("/api/me/smime", json!({ "file": b64(&others), "password": "x" })).await;
+    assert!(rejected.text.contains("not for bob@example.org"), "{}", rejected.text);
     let imported = bob_api.put("/api/me/smime", json!({ "file": b64(&bob_p12), "password": "secret" })).await;
     assert_eq!(imported.status, StatusCode::OK, "{}", imported.text);
     assert_eq!(imported.body["certificate"]["emails"], json!(["bob@example.org"]));

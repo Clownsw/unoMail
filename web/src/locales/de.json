@@ -2312,7 +2312,7 @@
   "Added when the model judges a message phishing": "Hinzugefügt, wenn das Modell eine Nachricht als Phishing einstuft",
   "Limits for this mailbox": "Limits für dieses Postfach",
   "These override the server policy for this mailbox only.": "Diese ersetzen die Serverrichtlinie nur für dieses Postfach.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Gilt für jedes Postfach, sofern es keine eigenen Limits hat. Die Erstellungsrichtlinie deaktiviert keine bestehenden aktiven Adressen.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Gilt für jedes Postfach, sofern es keine eigenen Limits hat. Wird ein Postfach deaktiviert, werden auch seine vorhandenen aktiven Adressen deaktiviert.",
   "How many masked addresses each mailbox may have.": "Wie viele maskierte Adressen jedes Postfach haben darf.",
   "No new masked addresses can be created on these domains.": "Auf diesen Domains können keine neuen maskierten Adressen erstellt werden.",
   "Mailbox": "Postfach",

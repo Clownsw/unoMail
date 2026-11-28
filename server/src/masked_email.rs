@@ -141,6 +141,9 @@ pub async fn update(app:&AppState,account:i64,id:i64,input:Update)->Result<Mask,
     let description=input.description.map(|s|clean(&s,200)).transpose()?;
     let for_domain=input.for_domain.map(|s|website(&s)).transpose()?;
     let url=input.integration_url.map(|s|link(&s)).transpose()?;
+    // Read the policy before the write transaction: a SELECT inside it holds a shared lock,
+    // and concurrent updates then deadlock upgrading to write locks (SQLITE_BUSY).
+    if input.enabled==Some(true) && policy(app,account).await?.max_masks==Some(0) {return Err(ApiError::bad("masked addresses are disabled for this mailbox"));}
     let mut tx=app.db.begin().await?;
     sqlx::query("UPDATE masked_addresses SET description=COALESCE(?,description),for_domain=COALESCE(?,for_domain),integration_url=COALESCE(?,integration_url),enabled=COALESCE(?,enabled),updated_at=? WHERE id=? AND account_id=?")
         .bind(description).bind(for_domain).bind(url).bind(input.enabled).bind(now()).bind(id).bind(account).execute(&mut *tx).await?;
@@ -151,6 +154,14 @@ pub async fn destroy(app:&AppState,account:i64,id:i64)->Result<(),ApiError>{
     let deleted=sqlx::query("DELETE FROM masked_addresses WHERE id=? AND account_id=?").bind(id).bind(account).execute(&mut *tx).await?.rows_affected();
     if deleted==0 {return Err(ApiError::NotFound);}
     record(&mut tx,account,id,"destroyed").await?; tx.commit().await?; Ok(())
+}
+/// Disables every live mask of a mailbox when an administrator switches the feature off.
+/// Rows, addresses and reservations stay untouched, so nothing is reassigned and old mail remains.
+pub async fn disable_all(app:&AppState,account:i64)->Result<(),ApiError>{
+    let mut tx=app.db.begin().await?;
+    let rows:Vec<(i64,i64)>=sqlx::query_as("UPDATE masked_addresses SET enabled=0,updated_at=? WHERE account_id=? AND enabled=1 RETURNING id,account_id").bind(now()).bind(account).fetch_all(&mut *tx).await?;
+    for (id,owner) in rows{record(&mut tx,owner,id,"updated").await?;}
+    tx.commit().await?;Ok(())
 }
 
 /// None: not a mask; Some(None): reserved but inactive/deleted; Some(owner): live mask.

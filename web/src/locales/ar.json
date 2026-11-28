@@ -2504,7 +2504,7 @@
   "Added when the model judges a message phishing": "تُضاف عندما يحكم النموذج بأن الرسالة تصيّد",
   "Limits for this mailbox": "حدود صندوق البريد هذا",
   "These override the server policy for this mailbox only.": "تتجاوز سياسة الخادم لصندوق البريد هذا فقط.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "تنطبق على كل صندوق بريد ما لم تكن له حدود خاصة. لا تعطّل سياسة الإنشاء العناوين النشطة الحالية.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "تنطبق على كل صندوق بريد ما لم تكن له حدود خاصة. يؤدي تعطيل صندوق البريد إلى تعطيل عناوينه النشطة الحالية أيضًا.",
   "How many masked addresses each mailbox may have.": "عدد العناوين المقنّعة المسموح بها لكل صندوق بريد.",
   "No new masked addresses can be created on these domains.": "لا يمكن إنشاء عناوين مقنّعة جديدة على هذه النطاقات.",
   "Mailbox": "صندوق البريد",

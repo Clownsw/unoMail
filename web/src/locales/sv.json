@@ -2312,7 +2312,7 @@
   "Added when the model judges a message phishing": "Läggs till när modellen bedömer ett meddelande som nätfiske",
   "Limits for this mailbox": "Gränser för den här postlådan",
   "These override the server policy for this mailbox only.": "De ersätter serverpolicyn endast för den här postlådan.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Gäller alla postlådor om inte en postlåda har egna gränser. Policyn för skapande inaktiverar inte befintliga aktiva adresser.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Gäller alla brevlådor om inte en brevlåda har egna gränser. Att inaktivera en brevlåda inaktiverar även dess befintliga aktiva adresser.",
   "How many masked addresses each mailbox may have.": "Hur många maskerade adresser varje postlåda får ha.",
   "No new masked addresses can be created on these domains.": "Inga nya maskerade adresser kan skapas på dessa domäner.",
   "Mailbox": "Postlåda",

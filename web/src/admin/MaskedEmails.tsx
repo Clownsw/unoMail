@@ -34,17 +34,26 @@ function AccountPolicy({ id, onSaved }: { id: number; onSaved: () => void }) {
   const current = useLoad(() => get<{ max_masks: number | null; extra_domains: string[] }>(`/api/accounts/${id}/masked-policy`), [id]);
   const [limit, setLimit] = useState<string | null>(null);
   const [domains, setDomains] = useState<string | null>(null);
+  const [lastEnabled, setLastEnabled] = useState('');
   const { run, feedback } = useAction();
+  const raw = limit ?? current.data?.max_masks ?? '';
+  const shown = raw === '' || raw === null ? '' : String(raw);
+  const allowed = shown !== '' && Number(shown) !== 0;
+  const toggle = (checked: boolean) => {
+    if (checked) setLimit(allowed ? shown : lastEnabled);
+    else { if (allowed) setLastEnabled(shown); setLimit('0'); }
+  };
   const save = () => void run(() => put(`/api/accounts/${id}/masked-policy`, {
-    max_masks: (limit ?? current.data?.max_masks ?? '') === '' ? null : Number(limit ?? current.data?.max_masks),
+    max_masks: shown === '' ? null : Number(shown),
     extra_domains: (domains ?? current.data?.extra_domains.join(',') ?? '').split(',').map((s) => s.trim()).filter(Boolean),
   }), t('Settings saved')).then((ok) => { if (ok) { void current.reload(); onSaved(); } });
   return (
     <Box>
       <SubHeading title={t('Limits for this mailbox')} text={t('These override the server policy for this mailbox only.')} />
       {feedback}{current.error && <Alert severity="error" sx={{ mb: 2 }}>{current.error}</Alert>}
+      <FormControlLabel control={<Switch checked={allowed} onChange={(e) => toggle(e.target.checked)} />} label={t('Allow new masked addresses')} sx={{ mb: 2 }} />
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} useFlexGap sx={{ alignItems: { sm: 'flex-start' } }}>
-        <TextField label={t('Mask quota override')} type="number" value={limit ?? current.data?.max_masks ?? ''} onChange={(e) => setLimit(e.target.value)} helperText={t('Blank inherits the server limit; zero disables creation.')} sx={{ flex: 1 }} />
+        <TextField label={t('Mask quota override')} type="number" value={shown} onChange={(e) => setLimit(e.target.value)} helperText={t('Blank inherits the server limit; zero disables creation.')} sx={{ flex: 1 }} />
         <TextField label={t('Additional mask domains')} value={domains ?? current.data?.extra_domains.join(', ') ?? ''} onChange={(e) => setDomains(e.target.value)} helperText={t('Comma-separated hosted domains this mailbox may use.')} sx={{ flex: 2 }} />
       </Stack>
       <Button variant="contained" sx={{ mt: 1 }} disabled={!current.data} onClick={save}>{t('Save')}</Button>
@@ -60,7 +69,7 @@ function ServerPolicy() {
   const value = draft ?? current.data;
   if (!value) return current.error ? <Alert severity="error">{current.error}</Alert> : null;
   return (
-    <Section title={t('Masked address policy')} text={t('Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.')}>
+    <Section title={t('Masked address policy')} text={t('Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.')}>
       {feedback}
       <FormControlLabel control={<Switch checked={value.enabled} onChange={(e) => setDraft({ ...value, enabled: e.target.checked })} />} label={t('Allow new masked addresses')} sx={{ mb: 2 }} />
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} useFlexGap sx={{ alignItems: { sm: 'flex-start' } }}>

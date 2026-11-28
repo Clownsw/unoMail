@@ -21,6 +21,11 @@ DELETE        /api/me/masked-addresses/tokens/{id}
 | `prefix`, `domain` | ✓ | |
 | `expires_at` (Unix seconds or `null`) | ✓ | |
 
+The per-account setting `max_masks` is the on/off switch: `0` means off (no creation, and
+existing active addresses are disabled when the value is written). New and existing mailboxes
+start at `0`; `null` inherits the server default of 100. Re-enabling a mailbox does not
+re-enable its individual addresses.
+
 ### JMAP
 
 Capability `urn:unomail:params:jmap:masked-email` with `MaskedEmail/get`, `/query`, `/set`
