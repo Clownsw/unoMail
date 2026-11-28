@@ -100,11 +100,15 @@ test.describe('groupware', () => {
 
   test('a colleague is invited, answers from the message, and the organizer sees the answer', async ({ page, browser }) => {
     await openCalendar(page, FRANK);
+    // No reminder: the default one (10 minutes before a noon event) would announce while
+    // later tests run whenever the whole suite happens to start near noon.
     await newEvent(page, 'Planning poker', async (dialog) => {
       await dialog.getByLabel('Guests').fill(GRACE);
       await dialog.getByLabel('Guests').press('Enter');
       await expect(dialog.getByRole('button', { name: GRACE })).toBeVisible();
       await dialog.getByLabel('Location').fill('Room 4');
+      await dialog.getByLabel('Reminder').click();
+      await page.getByRole('option', { name: 'No reminder', exact: true }).click();
     });
     await chips(page, 'Planning poker').click();
     await expect(page.getByRole('list', { name: 'Guests' })).toContainText(`${GRACE} no answer yet`);
@@ -155,6 +159,8 @@ test.describe('groupware', () => {
     await newEvent(page, 'Team offsite', async (dialog) => {
       await dialog.getByLabel('Calendar', { exact: true }).click();
       await page.getByRole('option', { name: 'Team' }).click();
+      await dialog.getByLabel('Reminder').click();
+      await page.getByRole('option', { name: 'No reminder', exact: true }).click();
     });
 
     await page.getByRole('button', { name: 'Options for Team' }).click();
