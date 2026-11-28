@@ -49,6 +49,11 @@ impl ApiError {
             ApiError::Internal(_) => (StatusCode::INTERNAL_SERVER_ERROR, "internal"),
         }
     }
+
+    /// The stable error code sent to clients, e.g. `"conflict"`.
+    pub fn code(&self) -> &'static str {
+        self.parts().1
+    }
 }
 
 impl IntoResponse for ApiError {

@@ -35,7 +35,7 @@ pub async fn set(ctx:&mut Context<'_>,args:&Map<String,Value>)->MethodResult{
             let enabled=match o.get("enabled"){None=>true,Some(Value::Bool(b))=>*b,_=>return Err(set_error("invalidProperties","enabled must be boolean"))};
             let expires_at=match o.get("expiresAt"){None|Some(Value::Null)=>None,Some(Value::String(s))=>Some(OffsetDateTime::parse(s,&Rfc3339).map_err(|_|set_error("invalidProperties","invalid expiresAt"))?.unix_timestamp()),_=>return Err(set_error("invalidProperties","invalid expiresAt"))};
             let domain=text("emailDomain")?;
-            Ok(Create{description:text("description")?,for_domain:text("forDomain")?,integration_url:text("url")?,prefix:text("emailPrefix")?,domain:(!domain.is_empty()).then_some(domain),expires_at,enabled})
+            Ok(Create{description:text("description")?,for_domain:text("forDomain")?,integration_url:text("url")?,prefix:text("emailPrefix")?,local_part:String::new(),domain:(!domain.is_empty()).then_some(domain),expires_at,enabled})
         })();
         let by=ctx.origin.strip_prefix("masked-token:").and_then(|s|s.split_once(':').map(|(_,name)|name)).unwrap_or("JMAP client");
         match parsed{Ok(input)=>match masks::create(ctx.app,ctx.account.id,input,by).await{Ok(m)=>{let value=view(&m);ctx.created.insert(creation.clone(),format!("x{}",m.id));result.created.insert(creation.clone(),value);},Err(e)=>{result.not_created.insert(creation.clone(),err(e));}},Err(e)=>{result.not_created.insert(creation.clone(),e);}}

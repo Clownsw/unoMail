@@ -6,7 +6,8 @@ use serde_json::{Map, Value, json};
 /// (method, path, tag, summary, required role)
 const OPERATIONS: &[(&str, &str, &str, &str, &str)] = &[
     ("get", "/api/me/masked-addresses", "masked-email", "List owned masked addresses, allowed domains and quota usage", "user"),
-    ("post", "/api/me/masked-addresses", "masked-email", "Create a disposable address with optional prefix, domain and immutable expiration", "user"),
+    ("post", "/api/me/masked-addresses", "masked-email", "Create a disposable address with a manual or generated local part, domain and immutable expiration", "user"),
+    ("post", "/api/me/masked-addresses/batch", "masked-email", "Create up to 20 masked addresses in one call with per-item results", "user"),
     ("patch", "/api/me/masked-addresses/{id}", "masked-email", "Edit mask metadata or enable/disable an owned address", "user"),
     ("delete", "/api/me/masked-addresses/{id}", "masked-email", "Delete a mask and permanently reserve its address", "user"),
     ("get", "/api/me/masked-addresses/domains", "masked-email", "Hosted domains this account may use for masks", "user"),
@@ -15,6 +16,7 @@ const OPERATIONS: &[(&str, &str, &str, &str, &str)] = &[
     ("delete", "/api/me/masked-addresses/tokens/{id}", "masked-email", "Revoke an owned mask integration token", "user"),
     ("get", "/api/accounts/{account}/masked-addresses", "masked-email", "List masks of a managed mailbox", "domain_admin"),
     ("post", "/api/accounts/{account}/masked-addresses", "masked-email", "Create a mask for a managed mailbox", "domain_admin"),
+    ("post", "/api/accounts/{account}/masked-addresses/batch", "masked-email", "Create up to 20 masks for a managed mailbox with per-item results", "domain_admin"),
     ("patch", "/api/accounts/{account}/masked-addresses/{id}", "masked-email", "Update a mask of a managed mailbox", "domain_admin"),
     ("delete", "/api/accounts/{account}/masked-addresses/{id}", "masked-email", "Delete a mask of a managed mailbox", "domain_admin"),
     ("get", "/api/accounts/{account}/masked-policy", "masked-email", "Mask quota override and additional domains of a managed mailbox", "domain_admin"),

@@ -8,6 +8,7 @@ Session-authenticated, CSRF-protected.
 
 ```text
 GET/POST      /api/me/masked-addresses
+POST          /api/me/masked-addresses/batch
 PATCH/DELETE  /api/me/masked-addresses/{id}
 GET           /api/me/masked-addresses/domains
 GET/POST      /api/me/masked-addresses/tokens
@@ -19,7 +20,19 @@ DELETE        /api/me/masked-addresses/tokens/{id}
 | `description`, `for_domain`, `enabled` | ✓ | ✓ |
 | `integration_url` (HTTPS) | ✓ | ✓ |
 | `prefix`, `domain` | ✓ | |
+| `local_part` (the full local part, `[a-z0-9_]`, 1–64; mutually exclusive with `prefix`) | ✓ | |
 | `expires_at` (Unix seconds or `null`) | ✓ | |
+
+A manual `local_part` replaces the generated suffix entirely: the address is
+`local_part@domain`, and a taken address is a `conflict` (409) — deleted masks keep their
+address reserved, so a manual address can never be recreated. Without `local_part` the
+address is `prefix` plus a random 26-character token, as before.
+
+The batch call shares one metadata set and creates either `{"mode":"auto","count":1..20,"length":16..64}`
+or `{"mode":"manual","local_parts":"one per line"}`. It answers
+`{"created":[mask],"failed":[{"input","error":{code,message}}]}`: quota and hourly-rate
+shortages reject the whole batch (409/429) before anything is written, while charset problems,
+duplicates and reservation conflicts are reported per item.
 
 The per-account setting `max_masks` is the on/off switch: `0` means off (no creation, and
 existing active addresses are disabled when the value is written). New and existing mailboxes
@@ -105,7 +118,7 @@ The binary runs the server when started without a command.
 | `backups` | List snapshots |
 | `restore [SNAPSHOT] [--force]` | Restore a snapshot (default: latest). Stop the server first. |
 | `migrate-blobs [--from DIR]` | Move message contents to the configured store; encrypt them if `UNOMAIL_ENCRYPT_MAIL` is on |
-| `masked-email list\|create\|update\|delete ACCOUNT [ID] [JSON]` | Manage masks |
+| `masked-email list\|create\|update\|delete ACCOUNT [ID] [JSON]` | Manage masks. `create` also accepts `local_part` for a fully manual address. |
 
 ```sh
 docker compose exec -u unomail unomail unomail backup

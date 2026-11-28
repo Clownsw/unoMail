@@ -1,7 +1,7 @@
 use crate::common;
 use common::{Api,Client,PASSWORD,TestEnv};
 use serde_json::json;
-use unomail::{auth::Role,directory::{create_account,NewAccount},masked_email::{self as masks,Create,Update},smtp::{delivery::{self,Resolution},submit::{self,Outcome,Submission}},util::{Address,now}};
+use unomail::{auth::Role,directory::{create_account,NewAccount},error::ApiError,masked_email::{self as masks,Batch,Create,Update},smtp::{delivery::{self,Resolution},submit::{self,Outcome,Submission}},util::{Address,now}};
 
 async fn setup()->(TestEnv,unomail::auth::Account){let env=TestEnv::start().await;env.domain("example.test").await;let a=env.account("alice@example.test").await;(env,a)}
 
@@ -175,4 +175,84 @@ async fn opt_in_defaults_off_and_policy_off_disables_live_masks(){
     assert!(!masks::get(&env.app,a.id,mask.id).await.unwrap().enabled);
     assert!(masks::create(&env.app,a.id,Create::default(),"test").await.is_err());
     assert!(masks::update(&env.app,a.id,mask.id,Update{enabled:Some(true),..Default::default()}).await.is_err());
+}
+
+#[tokio::test]
+async fn manual_local_parts_replace_the_generated_suffix_and_never_shadow_reserved_names(){
+    let (env,a)=setup().await;
+    let m=masks::create(&env.app,a.id,Create{local_part:"shop".into(),..Default::default()},"test").await.unwrap();
+    assert_eq!(m.email,"shop@example.test");
+    // Character set, length and mutual exclusion are validated before a rate slot is consumed.
+    for local in ["Shop".to_owned(),"shop+tag".to_owned(),"shop-tag".to_owned(),"shop.tag".to_owned(),"a".repeat(65)] {
+        assert!(masks::create(&env.app,a.id,Create{local_part:local,..Default::default()},"test").await.is_err());
+    }
+    assert!(masks::create(&env.app,a.id,Create{prefix:"p".into(),local_part:"shop2".into(),..Default::default()},"test").await.is_err());
+    // A taken address is a hard conflict, including the mailbox's own address.
+    let taken=masks::create(&env.app,a.id,Create{local_part:"shop".into(),..Default::default()},"test").await.err().expect("a taken local part must fail");
+    assert!(matches!(&taken,ApiError::Conflict(msg) if msg.contains("already reserved")),"{taken}");
+    assert!(masks::create(&env.app,a.id,Create{local_part:a.email.split('@').next().unwrap().to_owned(),..Default::default()},"test").await.is_err());
+    // The maximum length is accepted.
+    let long=masks::create(&env.app,a.id,Create{local_part:"a".repeat(64),..Default::default()},"test").await.unwrap();
+    assert_eq!(long.email.split('@').next().unwrap().len(),64);
+    // A deleted mask keeps its address reserved; it can never be recreated by hand.
+    masks::destroy(&env.app,a.id,m.id).await.unwrap();
+    assert!(masks::create(&env.app,a.id,Create{local_part:"shop".into(),..Default::default()},"test").await.is_err());
+}
+
+#[tokio::test]
+async fn batches_reject_capacity_whole_and_report_data_problems_per_item(){
+    let (env,a)=setup().await;
+    sqlx::query("INSERT INTO masked_account_policy(account_id,max_masks) VALUES(?,6) ON CONFLICT(account_id) DO UPDATE SET max_masks=6").bind(a.id).execute(&env.app.db).await.unwrap();
+    // Generated batch of two 16-character tokens.
+    let auto=masks::create_batch(&env.app,a.id,Batch{mode:"auto".into(),count:2,length:16,..Default::default()},"test").await.unwrap();
+    assert_eq!(auto.created.len(),2);
+    assert_eq!(auto.failed.len(),0);
+    assert!(auto.created.iter().all(|m|m.email.matches('@').count()==1));
+    for m in &auto.created {
+        let local=m.email.split('@').next().unwrap();
+        assert!(local.len()==16 && local.bytes().all(|b|b.is_ascii_lowercase()||b.is_ascii_digit()),"{local}");
+    }
+    // A pre-reserved address fails per item with a conflict inside an otherwise good batch.
+    masks::create(&env.app,a.id,Create{local_part:"taken".into(),..Default::default()},"test").await.unwrap();
+    // Mixed manual batch: two create; the duplicate, the taken address and the bad charset fail per item.
+    let mixed=masks::create_batch(&env.app,a.id,Batch{mode:"manual".into(),local_parts:"shop\nnews\nshop\ntaken\nBAD\n".into(),..Default::default()},"test").await.unwrap();
+    assert_eq!(mixed.created.len(),2);
+    assert_eq!(mixed.failed.len(),3);
+    assert!(mixed.created.iter().all(|m|["shop@example.test","news@example.test"].contains(&m.email.as_str())));
+    assert!(mixed.failed.iter().any(|(input,e)|input=="shop" && matches!(e,ApiError::BadRequest(_))));
+    assert!(mixed.failed.iter().any(|(input,e)|input=="taken" && matches!(e,ApiError::Conflict(_))));
+    assert!(mixed.failed.iter().any(|(input,e)|input=="BAD" && matches!(e,ApiError::BadRequest(_))));
+    // The whole quota is spent: a batch of two is refused whole and creates nothing.
+    let full=masks::create_batch(&env.app,a.id,Batch{mode:"manual".into(),local_parts:"one\ntwo\n".into(),..Default::default()},"test").await.err().expect("an over-quota batch must fail");
+    assert!(matches!(&full,ApiError::Conflict(msg) if msg.contains("would exceed the masked address quota")),"{full}");
+    let used:i64=sqlx::query_scalar("SELECT COUNT(*) FROM masked_addresses WHERE account_id=?").bind(a.id).fetch_one(&env.app.db).await.unwrap();
+    assert_eq!(used,5);
+    // Request-level validation.
+    assert!(masks::create_batch(&env.app,a.id,Batch{mode:"auto".into(),..Default::default()},"test").await.is_err());
+    assert!(masks::create_batch(&env.app,a.id,Batch{mode:"manual".into(),count:2,local_parts:"x\n".into(),..Default::default()},"test").await.is_err());
+    assert!(masks::create_batch(&env.app,a.id,Batch{mode:"auto".into(),count:2,length:15,..Default::default()},"test").await.is_err());
+    assert!(masks::create_batch(&env.app,a.id,Batch{mode:"auto".into(),count:21,..Default::default()},"test").await.is_err());
+    assert!(masks::create_batch(&env.app,a.id,Batch{mode:"nonsense".into(),..Default::default()},"test").await.is_err());
+    let lines=(1..=21).map(|i|format!("addr{i}")).collect::<Vec<_>>().join("\n");
+    assert!(masks::create_batch(&env.app,a.id,Batch{mode:"manual".into(),local_parts:lines,..Default::default()},"test").await.is_err());
+    assert!(masks::create_batch(&env.app,a.id,Batch{mode:"manual".into(),local_parts:"  \n".into(),..Default::default()},"test").await.is_err());
+}
+
+#[tokio::test]
+async fn batch_rate_limiting_refuses_the_whole_request_when_the_hourly_budget_is_spent(){
+    let (env,a)=setup().await;
+    // Spend the hourly budget of 30 with single creations; the quota is not the limiter here.
+    let mut created=0;
+    loop {
+        match masks::create(&env.app,a.id,Create::default(),"test").await {
+            Ok(_)=>created+=1,
+            Err(e)=>{assert!(matches!(e,ApiError::RateLimited),"{e}");break;}
+        }
+    }
+    assert!(created>0);
+    // No budget left: a batch is refused whole and creates nothing.
+    let e=masks::create_batch(&env.app,a.id,Batch{mode:"manual".into(),local_parts:"one\ntwo\n".into(),..Default::default()},"test").await.err().expect("a batch with no hourly budget must fail");
+    assert!(matches!(e,ApiError::RateLimited));
+    let rows:i64=sqlx::query_scalar("SELECT COUNT(*) FROM masked_addresses WHERE account_id=?").bind(a.id).fetch_one(&env.app.db).await.unwrap();
+    assert_eq!(rows,created);
 }

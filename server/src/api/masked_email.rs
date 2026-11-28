@@ -2,7 +2,17 @@ use axum::{Json, extract::{Path,State}, http::HeaderMap};
 use serde::Deserialize;
 use serde_json::{Value,json};
 use super::{Session,JsonResult};
-use crate::{app::AppState,error::ApiError,masked_email::{self as masks,Create,Update,Policy,Config},util::{now,sha256_hex}};
+use crate::{app::AppState,error::ApiError,masked_email::{self as masks,Batch,Create,Update,Policy,Config},util::{now,sha256_hex}};
+
+/// The `{input, error}` body of a per-item batch failure, with the stable error code.
+fn batch_failure(input:&str,e:&ApiError)->Value{json!({"input":input,"error":{"code":e.code(),"message":e.to_string()}})}
+async fn batch_response(s:&AppState,u:&Session,account:i64,input:Batch,by:&str)->JsonResult<Value>{
+    let outcome=masks::create_batch(s,account,input,by).await?;
+    u.audit(s,"mask.batch_created",&format!("{} created, {} failed",outcome.created.len(),outcome.failed.len()),"").await;
+    let created=outcome.created.iter().map(|m|m.view()).collect::<Vec<_>>();
+    let failed=outcome.failed.iter().map(|(input,e)|batch_failure(input,e)).collect::<Vec<_>>();
+    Ok(Json(json!({"created":created,"failed":failed})))
+}
 
 async fn owner(state:&AppState,session:&Session,account:i64)->Result<(),ApiError>{
     if account==session.account.id {return Ok(());}
@@ -18,6 +28,7 @@ pub async fn own_create(State(s):State<AppState>,u:Session,Json(input):Json<Crea
     let m=masks::create(&s,u.account.id,input,"Webmail").await?;
     u.audit(&s,"mask.created",&m.email,"").await; Ok(Json(m.view()))
 }
+pub async fn own_create_batch(State(s):State<AppState>,u:Session,Json(input):Json<Batch>)->JsonResult<Value>{batch_response(&s,&u,u.account.id,input,"Webmail").await}
 pub async fn own_update(State(s):State<AppState>,u:Session,Path(id):Path<i64>,Json(input):Json<Update>)->JsonResult<Value>{
     let m=masks::update(&s,u.account.id,id,input).await?;u.audit(&s,"mask.updated",&m.email,"").await;Ok(Json(m.view()))
 }
@@ -27,6 +38,9 @@ pub async fn own_delete(State(s):State<AppState>,u:Session,Path(id):Path<i64>)->
 pub async fn admin_list(State(s):State<AppState>,u:Session,Path(account):Path<i64>)->JsonResult<Value>{owner(&s,&u,account).await?;list_for(&s,account).await}
 pub async fn admin_create(State(s):State<AppState>,u:Session,Path(account):Path<i64>,Json(input):Json<Create>)->JsonResult<Value>{
     u.require_admin()?;owner(&s,&u,account).await?;let m=masks::create(&s,account,input,"Administrator").await?;u.audit(&s,"mask.created",&m.email,"").await;Ok(Json(m.view()))
+}
+pub async fn admin_create_batch(State(s):State<AppState>,u:Session,Path(account):Path<i64>,Json(input):Json<Batch>)->JsonResult<Value>{
+    u.require_admin()?;owner(&s,&u,account).await?;batch_response(&s,&u,account,input,"Administrator").await
 }
 pub async fn admin_update(State(s):State<AppState>,u:Session,Path((account,id)):Path<(i64,i64)>,Json(input):Json<Update>)->JsonResult<Value>{
     u.require_admin()?;owner(&s,&u,account).await?;let m=masks::update(&s,account,id,input).await?;u.audit(&s,"mask.updated",&m.email,"").await;Ok(Json(m.view()))

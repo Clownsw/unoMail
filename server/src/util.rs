@@ -17,6 +17,13 @@ pub fn random_bytes<const N: usize>() -> [u8; N] {
     buf
 }
 
+/// A run-length version of [`random_bytes`] for when the byte count is not known at compile time.
+pub fn random_bytes_vec(n: usize) -> Vec<u8> {
+    let mut buf = vec![0u8; n];
+    SystemRandom::new().fill(&mut buf).expect("system random number generator failed");
+    buf
+}
+
 /// 256 bits of entropy, URL-safe.
 pub fn random_token() -> String {
     URL_SAFE_NO_PAD.encode(random_bytes::<32>())

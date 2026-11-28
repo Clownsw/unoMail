@@ -186,7 +186,7 @@ Administration → Masked addresses manages a mailbox's masks, quota and allowed
 | Setting | Default |
 | --- | --- |
 | Masks per account | 0 for new and existing mailboxes (opt-in; blank inherits the server default of 100) |
-| Creation rate | 30 per account per hour |
+| Creation rate | 30 per account per hour; a batch counts one slot per address, and addresses that fail inside a batch still count |
 | Allowed domains | The account's primary domain; others need a grant |
 
 A mailbox with `max_masks=0` is off: no new masks can be created and its existing active masks

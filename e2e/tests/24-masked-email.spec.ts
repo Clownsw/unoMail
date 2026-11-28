@@ -26,11 +26,13 @@ test('masked addresses receive Bcc mail, reply without the primary address, and 
     const dialog = user.getByRole('dialog');
     await dialog.getByLabel('Description', { exact: true }).fill('Shopping');
     await dialog.getByLabel('Website', { exact: true }).fill('https://shop.example/signup');
-    await dialog.getByLabel('Address prefix', { exact: true }).fill('shop');
+    await dialog.getByRole('group', { name: 'Address mode', exact: true }).getByRole('button', { name: 'Custom', exact: true }).click();
+    await dialog.getByLabel('Masked address', { exact: true }).fill('shop');
+    await expect(dialog.getByLabel('Full address', { exact: true })).toHaveValue('shop@e2e.test');
     const created = user.waitForResponse((r) => r.url().endsWith('/api/me/masked-addresses') && r.request().method() === 'POST');
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     const mask = await (await created).json();
-    expect(mask.email).toMatch(/^shop_[a-z2-7]{26}@e2e\.test$/);
+    expect(mask.email).toMatch(/^shop@e2e\.test$/);
     await expect(dialog).toBeHidden();
     const row = user.getByRole('table', { name: 'Masked addresses', exact: true }).getByRole('row').filter({ hasText: mask.email });
     await expect(row).toContainText('shop.example');
@@ -85,6 +87,43 @@ test('masked addresses receive Bcc mail, reply without the primary address, and 
     await page.request.patch(`/api/domains/${owner.domain_id}`, { headers: await auth(page), data: { catch_all: null } });
     await context.close(); await recipientContext.close();
   }
+});
+
+test('the generated token length is adjustable and batches create many addresses at once', async ({ page, browser }) => {
+  await login(page, ADMIN.email, ADMIN.password);
+  const owner = await account(page, 'mask-batch@e2e.test');
+  const context = await browser.newContext();
+  try {
+    const user = await context.newPage();
+    await login(user, owner.email, USER_PASSWORD);
+    await settings(user);
+    await user.getByRole('button', { name: 'Create masked address', exact: true }).click();
+    const dialog = user.getByRole('dialog');
+    // The preview holds a real 26-character token before anything is saved.
+    const preview = dialog.getByLabel('Full address', { exact: true });
+    await expect(preview).toHaveValue(/^[a-z2-7]{26}@e2e\.test$/);
+    const first = await preview.inputValue();
+    await dialog.getByRole('button', { name: 'Regenerate', exact: true }).click();
+    await expect(preview).not.toHaveValue(first);
+    // The slider goes down to the 16-character minimum and regenerates at that length.
+    await dialog.getByRole('slider', { name: 'Random part length', exact: true }).press('Home');
+    await expect(preview).toHaveValue(/^[a-z2-7]{16}@e2e\.test$/);
+    const created = user.waitForResponse((r) => r.url().endsWith('/api/me/masked-addresses') && r.request().method() === 'POST');
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    const mask = await (await created).json();
+    expect(mask.email).toMatch(/^[a-z2-7]{16}@e2e\.test$/);
+    // A pasted batch: two create, the duplicate is reported per item while the dialog stays open.
+    await user.getByRole('button', { name: 'Create batch', exact: true }).click();
+    const batch = user.getByRole('dialog');
+    await batch.getByLabel('Masked addresses', { exact: true }).fill('alpha\nbeta\nalpha');
+    const batched = user.waitForResponse((r) => r.url().endsWith('/api/me/masked-addresses/batch') && r.request().method() === 'POST');
+    await batch.getByRole('button', { name: 'Create batch', exact: true }).click();
+    const result = await (await batched).json();
+    expect(result.created).toHaveLength(2);
+    expect(result.failed).toHaveLength(1);
+    expect(result.failed[0].input).toBe('alpha');
+    await expect(batch.getByText('2 created, 1 failed.', { exact: true })).toBeVisible();
+  } finally { await context.close(); }
 });
 
 test('administrators set quotas and domains and integration tokens have mask-only JMAP access', async ({ page, browser }) => {
