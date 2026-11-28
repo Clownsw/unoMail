@@ -2264,7 +2264,7 @@
   "Added when the model judges a message phishing": "モデルがフィッシングと判定したときに加算",
   "Limits for this mailbox": "このメールボックスの上限",
   "These override the server policy for this mailbox only.": "このメールボックスに限り、サーバーのポリシーより優先されます。",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "独自の上限がないすべてのメールボックスに適用されます。作成ポリシーは既存の有効なアドレスを無効にしません。",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "独自の上限がないすべてのメールボックスに適用されます。メールボックスを無効にすると、既存の有効なアドレスも無効になります。",
   "How many masked addresses each mailbox may have.": "各メールボックスが持てるマスクアドレスの数。",
   "No new masked addresses can be created on these domains.": "これらのドメインでは新しいマスクアドレスを作成できません。",
   "Mailbox": "メールボックス",

@@ -45,6 +45,8 @@ pub async fn policy_put(State(s):State<AppState>,u:Session,Path(account):Path<i6
     }
     sqlx::query("INSERT INTO masked_account_policy(account_id,max_masks,extra_domains) VALUES(?,?,?) ON CONFLICT(account_id) DO UPDATE SET max_masks=excluded.max_masks,extra_domains=excluded.extra_domains")
         .bind(account).bind(p.max_masks).bind(serde_json::to_string(&p.extra_domains).unwrap()).execute(&s.db).await?;
+    // Zero is the explicit per-mailbox off switch; it also switches live masks off.
+    if p.max_masks==Some(0) {masks::disable_all(&s,account).await?;}
     u.audit(&s,"mask.policy",&account.to_string(),"").await;Ok(Json(p))
 }
 pub async fn config_get(State(s):State<AppState>,u:Session)->JsonResult<Config>{u.require_super()?;Ok(Json(masks::config(&s).await?))}

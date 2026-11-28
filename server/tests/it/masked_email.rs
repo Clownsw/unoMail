@@ -1,7 +1,7 @@
 use crate::common;
-use common::{Api,Client,TestEnv};
+use common::{Api,Client,PASSWORD,TestEnv};
 use serde_json::json;
-use unomail::{auth::Role,masked_email::{self as masks,Create,Update},smtp::{delivery::{self,Resolution},submit::{self,Outcome,Submission}},util::{Address,now}};
+use unomail::{auth::Role,directory::{create_account,NewAccount},masked_email::{self as masks,Create,Update},smtp::{delivery::{self,Resolution},submit::{self,Outcome,Submission}},util::{Address,now}};
 
 async fn setup()->(TestEnv,unomail::auth::Account){let env=TestEnv::start().await;env.domain("example.test").await;let a=env.account("alice@example.test").await;(env,a)}
 
@@ -39,7 +39,7 @@ async fn lifecycle_denials_win_over_catchall_and_reservations_survive_deletion()
 #[tokio::test]
 async fn expiration_and_concurrent_quota_are_enforced_atomically(){
     let (env,a)=setup().await;
-    sqlx::query("INSERT INTO masked_account_policy(account_id,max_masks) VALUES(?,2)").bind(a.id).execute(&env.app.db).await.unwrap();
+    sqlx::query("INSERT INTO masked_account_policy(account_id,max_masks) VALUES(?,2) ON CONFLICT(account_id) DO UPDATE SET max_masks=2").bind(a.id).execute(&env.app.db).await.unwrap();
     let (one,two,three)=tokio::join!(masks::create(&env.app,a.id,Create::default(),"one"),masks::create(&env.app,a.id,Create::default(),"two"),masks::create(&env.app,a.id,Create::default(),"three"));
     assert_eq!([one.is_ok(),two.is_ok(),three.is_ok()].into_iter().filter(|b|*b).count(),2);
     let rows=masks::list(&env.app,a.id).await.unwrap();
@@ -155,4 +155,24 @@ async fn read_receipts_use_the_mask_in_the_body_and_envelope(){
     assert!(received.contains(&format!("Return-Path: <{}>",mask.email)));
     assert!(received.contains(&format!("Final-Recipient: rfc822; {}",mask.email)));
     assert!(!received.contains(&a.email));
+}
+
+#[tokio::test]
+async fn opt_in_defaults_off_and_policy_off_disables_live_masks(){
+    let (env,a)=setup().await;
+    // A brand-new account is opted out by the migration trigger.
+    let b=create_account(&env.app,NewAccount{email:"carol@example.test",password:PASSWORD,display_name:"",role:Role::User,quota_bytes:None}).await.unwrap();
+    let quota:Option<i64>=sqlx::query_scalar("SELECT max_masks FROM masked_account_policy WHERE account_id=?").bind(b.id).fetch_optional(&env.app.db).await.unwrap().flatten();
+    assert_eq!(quota,Some(0));
+    assert!(masks::create(&env.app,b.id,Create::default(),"test").await.is_err());
+
+    // Switching an opted-in mailbox off disables live masks and blocks re-enabling.
+    let mask=masks::create(&env.app,a.id,Create::default(),"test").await.unwrap();
+    let admin=env.account_with("admin@example.test",Role::DomainAdmin,None).await;
+    sqlx::query("INSERT INTO domain_admins(account_id,domain_id) VALUES(?,?)").bind(admin.id).bind(a.domain_id).execute(&env.app.db).await.unwrap();
+    let api=Api::logged_in(&env,&admin.email).await;
+    assert_eq!(api.put(&format!("/api/accounts/{}/masked-policy",a.id),json!({"max_masks":0,"extra_domains":[]})).await.status,200);
+    assert!(!masks::get(&env.app,a.id,mask.id).await.unwrap().enabled);
+    assert!(masks::create(&env.app,a.id,Create::default(),"test").await.is_err());
+    assert!(masks::update(&env.app,a.id,mask.id,Update{enabled:Some(true),..Default::default()}).await.is_err());
 }

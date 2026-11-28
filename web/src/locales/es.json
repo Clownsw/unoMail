@@ -2360,7 +2360,7 @@
   "Added when the model judges a message phishing": "Se suman cuando el modelo considera un mensaje phishing",
   "Limits for this mailbox": "Límites de este buzón",
   "These override the server policy for this mailbox only.": "Sustituyen la política del servidor solo para este buzón.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Se aplica a todos los buzones salvo que un buzón tenga sus propios límites. La política de creación no desactiva las direcciones activas existentes.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Se aplica a todos los buzones salvo que tengan sus propios límites. Deshabilitar un buzón también deshabilita sus direcciones activas existentes.",
   "How many masked addresses each mailbox may have.": "Cuántas direcciones enmascaradas puede tener cada buzón.",
   "No new masked addresses can be created on these domains.": "No se pueden crear nuevas direcciones enmascaradas en estos dominios.",
   "Mailbox": "Buzón",

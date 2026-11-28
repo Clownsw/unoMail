@@ -19,23 +19,25 @@ export async function loginWithForm(page: Page, email: string, password: string)
 /**
  * Starts a session without going through the form, and opens the mail. Sent mail leaves at once
  * instead of after the undo window, which most tests would only wait for; a test of that window
- * passes `undoSend: true`. Accounts with a second factor sign in with their own steps.
+ * passes `undoSend: true`, or `undoSeconds` to choose the window (up to 30). Accounts with a
+ * second factor sign in with their own steps.
  */
-export async function startSession(page: Page, email: string, password: string, options: { undoSend?: boolean } = {}) {
+export async function startSession(page: Page, email: string, password: string, options: { undoSend?: boolean; undoSeconds?: number } = {}) {
   const session = await page.request.post('/api/auth/login', { data: { email, password } });
   expect(session.ok(), `signing in as ${email}`).toBe(true);
   const { csrf_token: csrf } = await session.json();
-  if (!options.undoSend) {
+  const undoSeconds = options.undoSeconds ?? (options.undoSend ? undefined : 0);
+  if (undoSeconds !== undefined) {
     const preferences = await (await page.request.get('/api/me/preferences')).json();
-    if (preferences.undo_send_seconds === undefined) {
-      const saved = await page.request.put('/api/me/preferences', { data: { ...preferences, undo_send_seconds: 0 }, headers: { 'X-CSRF-Token': csrf } });
+    if (preferences.undo_send_seconds !== undoSeconds) {
+      const saved = await page.request.put('/api/me/preferences', { data: { ...preferences, undo_send_seconds: undoSeconds }, headers: { 'X-CSRF-Token': csrf } });
       expect(saved.ok(), 'saving preferences').toBe(true);
     }
   }
   await page.goto('/mail');
 }
 
-export async function login(page: Page, email: string, password: string, options: { undoSend?: boolean } = {}) {
+export async function login(page: Page, email: string, password: string, options: { undoSend?: boolean; undoSeconds?: number } = {}) {
   await startSession(page, email, password, options);
   await expect(page.getByRole('navigation', { name: 'Folders' })).toBeVisible();
 }

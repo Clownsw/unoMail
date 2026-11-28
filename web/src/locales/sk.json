@@ -2408,7 +2408,7 @@
   "Added when the model judges a message phishing": "Pridajú sa, keď model označí správu za phishing",
   "Limits for this mailbox": "Limity tejto schránky",
   "These override the server policy for this mailbox only.": "Nahrádzajú zásady servera iba pre túto schránku.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Platí pre každú schránku, ak nemá vlastné limity. Zásady vytvárania nevypínajú existujúce aktívne adresy.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Platí pre každú schránku, ak nemá vlastné limity. Zakázanie schránky takisto zakáže jej existujúce aktívne adresy.",
   "How many masked addresses each mailbox may have.": "Koľko maskovaných adries môže mať každá schránka.",
   "No new masked addresses can be created on these domains.": "V týchto doménach nemožno vytvárať nové maskované adresy.",
   "Mailbox": "Schránka",

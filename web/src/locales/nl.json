@@ -2312,7 +2312,7 @@
   "Added when the model judges a message phishing": "Toegevoegd wanneer het model een bericht als phishing beoordeelt",
   "Limits for this mailbox": "Limieten voor deze mailbox",
   "These override the server policy for this mailbox only.": "Deze vervangen het serverbeleid alleen voor deze mailbox.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Geldt voor elke mailbox, tenzij een mailbox eigen limieten heeft. Het aanmaakbeleid schakelt bestaande actieve adressen niet uit.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Geldt voor elke mailbox, tenzij een mailbox eigen limieten heeft. Het uitschakelen van een mailbox schakelt ook de bestaande actieve adressen uit.",
   "How many masked addresses each mailbox may have.": "Hoeveel gemaskeerde adressen elke mailbox mag hebben.",
   "No new masked addresses can be created on these domains.": "Op deze domeinen kunnen geen nieuwe gemaskeerde adressen worden aangemaakt.",
   "Mailbox": "Mailbox",

@@ -73,7 +73,7 @@ export function MaskedAddresses({ accountId }: { accountId?: number }) {
           sx={{ color: 'text.secondary', display: 'block' }}>{m.created_by}</Typography></TableCell>
         <TableCell>{m.expires_at ? formatTime(m.expires_at) : t('Never')}</TableCell>
         <TableCell><Stack direction="row" spacing={0.5}>
-          <Button size="small" disabled={m.status === 'expired'} onClick={() => void run(() => patch(`${base}/${m.id}`, { enabled: !m.enabled })).then((ok) => { if (ok) void masks.reload(); })}>{m.enabled ? t('Disable') : t('Enable')}</Button>
+          <Button size="small" disabled={m.status === 'expired' || (!masks.data?.creation_enabled && !m.enabled)} onClick={() => void run(() => patch(`${base}/${m.id}`, { enabled: !m.enabled })).then((ok) => { if (ok) void masks.reload(); })}>{m.enabled ? t('Disable') : t('Enable')}</Button>
           <IconButton size="small" aria-label={t('Edit {{name}}', { name: m.email })} onClick={() => setDialog({ current: m })}><Edit fontSize="small" /></IconButton>
           <IconButton size="small" aria-label={t('Delete {{name}}', { name: m.email })} onClick={() => setRemoving(m)}><Delete fontSize="small" /></IconButton>
         </Stack></TableCell>

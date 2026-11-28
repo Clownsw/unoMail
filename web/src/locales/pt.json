@@ -2360,7 +2360,7 @@
   "Added when the model judges a message phishing": "Somados quando o modelo considera uma mensagem phishing",
   "Limits for this mailbox": "Limites desta caixa de correio",
   "These override the server policy for this mailbox only.": "Substituem a política do servidor apenas para esta caixa de correio.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Aplica-se a todas as caixas de correio, salvo se uma tiver limites próprios. A política de criação não desativa endereços ativos existentes.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Aplica-se a todas as caixas de correio, salvo se tiverem limites próprios. Desativar uma caixa também desativa os endereços ativos existentes.",
   "How many masked addresses each mailbox may have.": "Quantos endereços mascarados cada caixa de correio pode ter.",
   "No new masked addresses can be created on these domains.": "Não é possível criar novos endereços mascarados nestes domínios.",
   "Mailbox": "Caixa de correio",

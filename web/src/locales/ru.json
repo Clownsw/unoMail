@@ -2408,7 +2408,7 @@
   "Added when the model judges a message phishing": "Добавляются, когда модель считает письмо фишингом",
   "Limits for this mailbox": "Ограничения этого ящика",
   "These override the server policy for this mailbox only.": "Они заменяют политику сервера только для этого ящика.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Применяется ко всем ящикам, если у ящика нет собственных ограничений. Политика создания не отключает существующие активные адреса.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Применяется ко всем ящикам, если у них нет собственных ограничений. Отключение ящика также отключает его существующие активные адреса.",
   "How many masked addresses each mailbox may have.": "Сколько маскированных адресов может иметь каждый ящик.",
   "No new masked addresses can be created on these domains.": "В этих доменах нельзя создавать новые маскированные адреса.",
   "Mailbox": "Почтовый ящик",

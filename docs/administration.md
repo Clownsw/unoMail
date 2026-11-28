@@ -185,9 +185,11 @@ Administration → Masked addresses manages a mailbox's masks, quota and allowed
 
 | Setting | Default |
 | --- | --- |
-| Masks per account | 100 (blank inherits, 0 blocks) |
+| Masks per account | 0 for new and existing mailboxes (opt-in; blank inherits the server default of 100) |
 | Creation rate | 30 per account per hour |
 | Allowed domains | The account's primary domain; others need a grant |
 
-Deleted masks keep their address reserved so it is never reused. Domain administrators manage
-only their own domains. API: [API and command line](api.md#masked-addresses).
+A mailbox with `max_masks=0` is off: no new masks can be created and its existing active masks
+are disabled. Turning it back on does not re-enable individual masks; each address must be
+enabled again. Deleted masks keep their address reserved so it is never reused. Domain
+administrators manage only their own domains. API: [API and command line](api.md#masked-addresses).

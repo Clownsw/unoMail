@@ -560,22 +560,40 @@ pub struct Identity {
 /// A certificate, its PKCS #8 private key and the other certificates of its chain (DER).
 pub type Imported = (Vec<u8>, Vec<u8>, Vec<Vec<u8>>);
 
+/// Locates the helper across installed, Cargo and CI layouts; the exact location of the test
+/// binary is runner-dependent, so every candidate is probed instead of assuming one of them.
+fn p12_parser_path() -> Result<std::path::PathBuf, String> {
+    let name = format!("unomail-p12{}", std::env::consts::EXE_SUFFIX);
+    let mut candidates: Vec<std::path::PathBuf> = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        candidates.push(exe.with_file_name(&name));
+        if exe.parent().is_some_and(|parent| parent.ends_with("deps")) {
+            let mut base = exe;
+            base.pop();
+            candidates.push(base.join(&name));
+        }
+    }
+    for base in ["target/debug", "target/release", "../target/debug", "../target/release"] {
+        candidates.push(std::path::Path::new(base).join(&name));
+    }
+    candidates.iter().find(|path| path.is_file()).cloned().ok_or_else(|| {
+        format!("cannot locate certificate parser; tried: {}", candidates.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", "))
+    })
+}
+
 /// A real process boundary: timing out a blocking thread cannot stop its KDF.
 pub async fn import_p12_isolated(data: Vec<u8>, password: String) -> Result<Imported, String> {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     static IMPORTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
     if data.len() > 64 * 1024 || password.len() > 256 { return Err("certificate or password is too large".into()); }
     let permit = IMPORTS.try_acquire().map_err(|_| "another certificate import is in progress")?;
-    let mut executable = std::env::current_exe().map_err(|_| "cannot locate certificate parser")?;
-    // Cargo integration tests live in target/<profile>/deps, next to built binaries.
-    if cfg!(debug_assertions) && executable.parent().is_some_and(|p| p.ends_with("deps")) { executable.pop(); }
-    executable.set_file_name(format!("unomail-p12{}", std::env::consts::EXE_SUFFIX));
+    let executable = p12_parser_path()?;
     // Keep the permit and process alive in this task even if the HTTP request is cancelled.
     tokio::spawn(async move {
         let _permit = permit;
         let mut child = tokio::process::Command::new(executable)
             .env_clear().stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::null()).kill_on_drop(true).spawn().map_err(|_| "cannot start certificate parser".to_owned())?;
+            .stderr(std::process::Stdio::null()).kill_on_drop(true).spawn().map_err(|e| format!("cannot start certificate parser: {e}"))?;
         let request = serde_json::to_vec(&(STANDARD.encode(data), password)).map_err(|_| "cannot encode certificate".to_owned())?;
         let exchange = async {
             let mut input = child.stdin.take().ok_or("cannot open parser input")?;

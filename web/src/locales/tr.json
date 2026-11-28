@@ -2312,7 +2312,7 @@
   "Added when the model judges a message phishing": "Model bir iletiyi kimlik avı olarak değerlendirdiğinde eklenir",
   "Limits for this mailbox": "Bu posta kutusunun sınırları",
   "These override the server policy for this mailbox only.": "Bunlar sunucu ilkesini yalnızca bu posta kutusu için geçersiz kılar.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Kendi sınırları olmayan her posta kutusu için geçerlidir. Oluşturma ilkesi mevcut etkin adresleri devre dışı bırakmaz.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Kendi sınırları olmayan tüm posta kutuları için geçerlidir. Bir posta kutusunu devre dışı bırakmak, mevcut etkin adreslerini de devre dışı bırakır.",
   "How many masked addresses each mailbox may have.": "Her posta kutusunun kaç maskeli adresi olabileceği.",
   "No new masked addresses can be created on these domains.": "Bu alan adlarında yeni maskeli adres oluşturulamaz.",
   "Mailbox": "Posta kutusu",

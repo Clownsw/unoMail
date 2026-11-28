@@ -2360,7 +2360,7 @@
   "Added when the model judges a message phishing": "Adăugate când modelul consideră un mesaj phishing",
   "Limits for this mailbox": "Limitele acestei căsuțe",
   "These override the server policy for this mailbox only.": "Acestea înlocuiesc politica serverului doar pentru această căsuță.",
-  "Applies to every mailbox unless a mailbox has its own limits. Creation policy does not disable existing active addresses.": "Se aplică fiecărei căsuțe, cu excepția celor care au limite proprii. Politica de creare nu dezactivează adresele active existente.",
+  "Applies to every mailbox unless a mailbox has its own limits. Disabling a mailbox also disables its existing active addresses.": "Se aplică fiecărei căsuțe, cu excepția celor cu limite proprii. Dezactivarea unei căsuțe dezactivează și adresele active existente.",
   "How many masked addresses each mailbox may have.": "Câte adrese mascate poate avea fiecare căsuță.",
   "No new masked addresses can be created on these domains.": "Pe aceste domenii nu se pot crea adrese mascate noi.",
   "Mailbox": "Căsuță",

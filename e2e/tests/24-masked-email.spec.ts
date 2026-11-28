@@ -3,7 +3,12 @@ import { ADMIN, login, openAdmin, smtpDeliver, USER_PASSWORD } from './helpers';
 async function auth(page: Page) { return { 'x-csrf-token': (await (await page.request.get('/api/auth/me')).json()).csrf_token as string }; }
 async function account(page: Page, email: string) {
   const response = await page.request.post('/api/accounts', { headers: await auth(page), data: { email, password: USER_PASSWORD } });
-  expect(response.ok(), await response.text()).toBe(true); return response.json();
+  expect(response.ok(), await response.text()).toBe(true);
+  const created = await response.json();
+  // New mailboxes are opted out by default; these tests need one that can create masks.
+  const policy = await page.request.put(`/api/accounts/${created.id}/masked-policy`, { headers: await auth(page), data: { max_masks: 100, extra_domains: [] } });
+  expect(policy.ok(), await policy.text()).toBe(true);
+  return created;
 }
 const settings = (page: Page) => page.goto('/settings?tab=masked-addresses');
 
