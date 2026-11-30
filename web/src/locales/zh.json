@@ -26,7 +26,7 @@
   "Regenerate": "重新生成",
   "Masked address": "掩码地址",
   "Full address": "完整地址",
-  "Use up to 64 lowercase letters, digits or underscores.": "最多使用 64 个小写字母、数字或下划线。",
+  "Use up to 64 letters, digits, dots, hyphens or underscores; case matters. No leading, trailing or double dots.": "最多使用 64 个字母、数字、句点、连字符或下划线；区分大小写。句点不能出现在开头、结尾或连续出现。",
   "A manual name is only as private as you make it.": "手动名称的隐私性取决于你自己。",
   "Shorter tokens are easier to guess; 26 is the default.": "越短的随机串越容易被猜到；默认 26 个字符。",
   "Create batch": "批量创建",

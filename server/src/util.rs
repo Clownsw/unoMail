@@ -134,11 +134,27 @@ pub fn is_valid_local_part(local: &str) -> bool {
         && local.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '+') || (!c.is_ascii() && c.is_alphanumeric()))
 }
 
-/// A parsed, normalized e-mail address.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+/// A parsed e-mail address. `local` is folded to lower case for every existing lookup;
+/// `raw_local` keeps what the sender wrote, because a masked address is case sensitive.
+#[derive(Debug, Clone)]
 pub struct Address {
     pub local: String,
+    raw_local: String,
     pub domain: String,
+}
+
+// Equality stays on the folded form: every existing set, map and `==` keeps its meaning.
+impl PartialEq for Address {
+    fn eq(&self, other: &Self) -> bool {
+        self.local == other.local && self.domain == other.domain
+    }
+}
+impl Eq for Address {}
+impl std::hash::Hash for Address {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        std::hash::Hash::hash(&self.local, state);
+        std::hash::Hash::hash(&self.domain, state);
+    }
 }
 
 impl Address {
@@ -161,7 +177,7 @@ impl Address {
         if !ok || local.starts_with('.') || local.ends_with('.') || local.contains("..") {
             return None;
         }
-        Some(Address { local: local.to_lowercase(), domain: normalize_domain(domain)? })
+        Some(Address { local: local.to_lowercase(), raw_local: local.to_owned(), domain: normalize_domain(domain)? })
     }
 
     /// False for internationalized addresses, which need the SMTPUTF8 extension in transit.
@@ -178,7 +194,18 @@ impl Address {
     /// The address without any `+tag` subaddress.
     pub fn without_tag(&self) -> Address {
         let local = self.local.split('+').next().unwrap_or(&self.local);
-        Address { local: local.to_owned(), domain: self.domain.clone() }
+        let raw = self.raw_local.split('+').next().unwrap_or(&self.raw_local);
+        Address { local: local.to_owned(), raw_local: raw.to_owned(), domain: self.domain.clone() }
+    }
+
+    /// The local part as the sender wrote it. Only masked addresses compare on this.
+    pub fn exact_local(&self) -> &str {
+        &self.raw_local
+    }
+
+    /// The address as the sender wrote it, for masked-address identity and provenance.
+    pub fn exact_string(&self) -> String {
+        format!("{}@{}", self.raw_local, self.domain)
     }
 }
 
@@ -222,6 +249,9 @@ mod tests {
         let a = Address::parse("John.Doe+tag@Example.com").unwrap();
         assert_eq!(a.to_string(), "john.doe+tag@example.com");
         assert_eq!(a.without_tag().to_string(), "john.doe@example.com");
+        assert_eq!(a.exact_string(), "John.Doe+tag@example.com");
+        assert_eq!(a.without_tag().exact_string(), "John.Doe@example.com");
+        assert_eq!(a.exact_local(), "John.Doe+tag");
         for bad in [
             "", "nodomain", "@example.com", "a@", "a b@example.com", "a@b", "a\r\n@example.com",
             "<a>@example.com", ".a@example.com", "a..b@example.com", "\"quoted\"@example.com",
@@ -241,6 +271,23 @@ mod tests {
         }
         assert!(Address::parse("line\u{2028}break@example.com").is_none());
         assert!(Address::parse("o'brien@example.com").is_some());
+    }
+
+    #[test]
+    fn exact_case_survives_parsing_and_tag_stripping() {
+        let a = Address::parse("John.Doe@Example.com").unwrap();
+        assert_eq!(a.to_string(), "john.doe@example.com");
+        assert_eq!(a.exact_string(), "John.Doe@example.com");
+        assert_eq!(Address::parse(&a.exact_string()).unwrap().exact_string(), "John.Doe@example.com");
+        let tagged = Address::parse("John.Doe+tag@Example.com").unwrap();
+        assert_eq!(tagged.without_tag().exact_string(), "John.Doe@example.com");
+        assert_eq!(tagged.without_tag().exact_local(), "John.Doe");
+        // Folded equality keeps every existing set, map and comparison unchanged.
+        assert_eq!(Address::parse("JOHN@example.com").unwrap(), Address::parse("john@example.com").unwrap());
+        assert_ne!(
+            Address::parse("John@example.com").unwrap().exact_string(),
+            Address::parse("john@example.com").unwrap().exact_string()
+        );
     }
 
     #[test]

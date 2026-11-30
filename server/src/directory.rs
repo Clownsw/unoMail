@@ -142,7 +142,8 @@ pub fn parse_destinations(destinations: &[String]) -> ApiResult<Vec<String>> {
     let mut out = Vec::with_capacity(destinations.len());
     for dest in destinations {
         let addr = Address::parse(dest).ok_or_else(|| ApiError::bad(format!("invalid destination address: {}", crate::util::sanitize_line(dest))))?;
-        let addr = addr.to_string();
+        // Keep the spelling: an alias may forward to a masked address, which is case sensitive.
+        let addr = addr.exact_string();
         if !out.contains(&addr) {
             out.push(addr);
         }
@@ -154,7 +155,8 @@ pub async fn create_alias(db: &SqlitePool, source: &str, destinations: &[String]
     let address = Address::parse_local(source).ok_or_else(|| ApiError::bad("invalid alias address"))?;
     let source = address.to_string();
     let destinations = parse_destinations(destinations)?;
-    if destinations.contains(&source) {
+    // Destinations keep their spelling, so compare case-insensitively here.
+    if destinations.iter().any(|d| d.eq_ignore_ascii_case(&source)) {
         return Err(ApiError::bad("an alias cannot deliver to itself"));
     }
     let domain_id: i64 = sqlx::query_scalar("SELECT id FROM domains WHERE name = ?")

@@ -558,7 +558,7 @@ async fn accountable(app: &App, ip: std::net::IpAddr) -> bool {
 async fn delivered_notice(app: &App, sender: &str, recipient: &Address, message: &[u8]) {
     let request = crate::smtp::dsn::current(&recipient.to_string());
     if !sender.is_empty() && request.wants_success() {
-        queue::notify(app, sender, &recipient.to_string(), crate::smtp::dsn::Action::Delivered, "", message, &request).await;
+        queue::notify(app, sender, &recipient.exact_string(), crate::smtp::dsn::Action::Delivered, "", message, &request).await;
     }
 }
 

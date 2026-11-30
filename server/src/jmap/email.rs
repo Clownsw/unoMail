@@ -677,7 +677,9 @@ fn builder_addresses(value: &Value) -> Result<Option<BuilderAddress<'static>>, S
         let email = item["email"].as_str().ok_or("address entries need an email")?;
         let parsed = Address::parse(email).ok_or_else(|| format!("invalid address: {}", crate::util::sanitize_line(email)))?;
         let name = item["name"].as_str().map(crate::util::sanitize_line).filter(|n| !n.is_empty());
-        out.push(BuilderAddress::new_address(name, parsed.to_string()));
+        // Keep the spelling: a masked address is case sensitive, and every other address
+        // still matches case-insensitively when the submission is checked.
+        out.push(BuilderAddress::new_address(name, parsed.exact_string()));
     }
     Ok((!out.is_empty()).then(|| BuilderAddress::new_list(out)))
 }
@@ -1175,7 +1177,7 @@ pub(super) async fn prepare_email(ctx: &Context<'_>, message_id: i64) -> Result<
     for list in [parsed.to(), parsed.cc(), parsed.bcc()].into_iter().flatten() {
         for entry in list.mailboxes() {
             let address = entry.address().and_then(Address::parse).ok_or_else(|| set_error("invalidRecipients", "the message has an invalid recipient address"))?;
-            if !recipients.contains(&address) {
+            if !recipients.iter().any(|known| known.exact_string() == address.exact_string()) {
                 recipients.push(address);
             }
         }

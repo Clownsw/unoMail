@@ -26,7 +26,7 @@
   "Regenerate": "Згенерувати знову",
   "Masked address": "Маскована адреса",
   "Full address": "Повна адреса",
-  "Use up to 64 lowercase letters, digits or underscores.": "Використовуйте до 64 малих літер, цифр або знаків підкреслення.",
+  "Use up to 64 letters, digits, dots, hyphens or underscores; case matters. No leading, trailing or double dots.": "Використовуйте до 64 літер, цифр, крапок, дефісів або знаків підкреслення; регістр важливий. Без крапки на початку, в кінці та двох поспіль.",
   "A manual name is only as private as you make it.": "Ім'я, обране вручну, приватне настільки, наскільки ви його зробите.",
   "Shorter tokens are easier to guess; 26 is the default.": "Коротші токени легше вгадати; типово 26.",
   "Create batch": "Пакетне створення",

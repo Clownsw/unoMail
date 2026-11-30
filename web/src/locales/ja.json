@@ -26,7 +26,7 @@
   "Regenerate": "再生成",
   "Masked address": "マスクアドレス",
   "Full address": "完全なアドレス",
-  "Use up to 64 lowercase letters, digits or underscores.": "小文字・数字・アンダースコアを 64 文字まで使用できます。",
+  "Use up to 64 letters, digits, dots, hyphens or underscores; case matters. No leading, trailing or double dots.": "最大64文字の英字・数字・ピリオド・ハイフン・アンダースコアを使用できます。大文字と小文字は区別されます。先頭・末尾・連続のピリオドは使えません。",
   "A manual name is only as private as you make it.": "手動で付けた名前の秘匿性は自分で決めた分だけです。",
   "Shorter tokens are easier to guess; 26 is the default.": "短いランダム部分は推測されやすくなります。既定は 26 文字です。",
   "Create batch": "一括作成",

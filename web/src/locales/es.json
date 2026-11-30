@@ -26,7 +26,7 @@
   "Regenerate": "Regenerar",
   "Masked address": "Dirección enmascarada",
   "Full address": "Dirección completa",
-  "Use up to 64 lowercase letters, digits or underscores.": "Usa hasta 64 letras minúsculas, dígitos o guiones bajos.",
+  "Use up to 64 letters, digits, dots, hyphens or underscores; case matters. No leading, trailing or double dots.": "Usa hasta 64 letras, dígitos, puntos, guiones o guiones bajos; las mayúsculas importan. Sin punto al principio, al final ni dos seguidos.",
   "A manual name is only as private as you make it.": "Un nombre manual es tan privado como el que elijas.",
   "Shorter tokens are easier to guess; 26 is the default.": "Los tokens más cortos son más fáciles de adivinar; 26 por defecto.",
   "Create batch": "Crear lote",

@@ -26,7 +26,7 @@
   "Regenerate": "Vygenerovat znovu",
   "Masked address": "Maskovaná adresa",
   "Full address": "Úplná adresa",
-  "Use up to 64 lowercase letters, digits or underscores.": "Použijte až 64 malých písmen, číslic nebo podtržítek.",
+  "Use up to 64 letters, digits, dots, hyphens or underscores; case matters. No leading, trailing or double dots.": "Použijte až 64 písmen, číslic, teček, pomlček nebo podtržítek; na velikosti písmen záleží. Žádná tečka na začátku, na konci ani dvě za sebou.",
   "A manual name is only as private as you make it.": "Ručně zvolený název je jen tak soukromý, jak ho zvolíte.",
   "Shorter tokens are easier to guess; 26 is the default.": "Kratší tokeny se snadněji hádají; výchozí je 26.",
   "Create batch": "Vytvořit dávku",

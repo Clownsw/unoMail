@@ -26,7 +26,7 @@
   "Regenerate": "Régénérer",
   "Masked address": "Adresse masquée",
   "Full address": "Adresse complète",
-  "Use up to 64 lowercase letters, digits or underscores.": "Utilisez jusqu’à 64 lettres minuscules, chiffres ou tirets bas.",
+  "Use up to 64 letters, digits, dots, hyphens or underscores; case matters. No leading, trailing or double dots.": "Utilisez jusqu’à 64 lettres, chiffres, points, tirets ou tirets bas ; la casse compte. Pas de point au début, à la fin ni deux d’affilée.",
   "A manual name is only as private as you make it.": "Un nom choisi à la main est seulement aussi privé que le nom choisi.",
   "Shorter tokens are easier to guess; 26 is the default.": "Les jetons plus courts sont plus faciles à deviner ; 26 est la valeur par défaut.",
   "Create batch": "Créer un lot",

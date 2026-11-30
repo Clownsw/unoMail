@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { del, formatTime, get, patch, post } from '../lib/api';
 import { ConfirmDialog, DialogButtons, useAction, useFormAction, useLoad } from '../admin/common';
 import { t } from '../i18n';
-import { DEFAULT_TOKEN_LENGTH, LOCAL_PART, MAX_TOKEN_LENGTH, MIN_TOKEN_LENGTH, generateMaskToken } from './maskToken';
+import { DEFAULT_TOKEN_LENGTH, isValidMaskLocalPart, MAX_TOKEN_LENGTH, MIN_TOKEN_LENGTH, generateMaskToken } from './maskToken';
 
 interface Mask { id: number; email: string; description: string; for_domain: string; integration_url: string; enabled: boolean; status: 'active' | 'disabled' | 'expired'; created_at: number; expires_at: number | null; created_by: string }
 interface Listing { items: Mask[]; used: number; limit: number; domains: string[]; creation_enabled: boolean }
@@ -29,7 +29,7 @@ function MaskDialog({ current, domains, base, onClose, onSaved }: { current: Mas
   const [local, setLocal] = useState('');
   const form = useFormAction<string>(() => null);
   const localPart = mode === 'automatic' ? token : local;
-  const customInvalid = !current && mode === 'custom' && !LOCAL_PART.test(local);
+  const customInvalid = !current && mode === 'custom' && !isValidMaskLocalPart(local);
   return <Dialog open fullWidth maxWidth="sm" onClose={form.busy ? undefined : onClose}><Box component="form" onSubmit={(e) => {
     e.preventDefault();
     if (customInvalid) return;
@@ -51,7 +51,7 @@ function MaskDialog({ current, domains, base, onClose, onSaved }: { current: Mas
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>{t('Shorter tokens are easier to guess; 26 is the default.')}</Typography>
           <Slider aria-label={t('Random part length')} min={MIN_TOKEN_LENGTH} max={MAX_TOKEN_LENGTH} step={1} marks={[{ value: MIN_TOKEN_LENGTH }, { value: DEFAULT_TOKEN_LENGTH }, { value: MAX_TOKEN_LENGTH }]} value={length} valueLabelDisplay="auto" onChange={(_, value) => { const next = value as number; setLength(next); setToken(generateMaskToken(next)); }} />
           <Button size="small" startIcon={<Refresh />} onClick={() => setToken(generateMaskToken(length))}>{t('Regenerate')}</Button>
-        </Stack> : <TextField label={t('Masked address')} value={local} error={customInvalid} onChange={(e) => setLocal(e.target.value.toLowerCase())} slotProps={{ htmlInput: { maxLength: MAX_TOKEN_LENGTH, spellCheck: false } }} helperText={customInvalid ? t('Use up to 64 lowercase letters, digits or underscores.') : t('A manual name is only as private as you make it.')} />}
+        </Stack> : <TextField label={t('Masked address')} value={local} error={customInvalid} onChange={(e) => setLocal(e.target.value)} slotProps={{ htmlInput: { maxLength: MAX_TOKEN_LENGTH, spellCheck: false } }} helperText={customInvalid ? t('Use up to 64 letters, digits, dots, hyphens or underscores; case matters. No leading, trailing or double dots.') : t('A manual name is only as private as you make it.')} />}
         <TextField label={t('Full address')} value={`${localPart}@${domain}`} slotProps={{ input: { readOnly: true } }} />
       </>}
       <TextField label={t('Expires at')} type="datetime-local" value={expires} onChange={(e) => setExpires(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} helperText={t('Optional. The address and expiration cannot be changed later.')} />

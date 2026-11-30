@@ -26,7 +26,7 @@
   "Regenerate": "Сгенерировать заново",
   "Masked address": "Маскированный адрес",
   "Full address": "Полный адрес",
-  "Use up to 64 lowercase letters, digits or underscores.": "Используйте до 64 строчных букв, цифр или знаков подчёркивания.",
+  "Use up to 64 letters, digits, dots, hyphens or underscores; case matters. No leading, trailing or double dots.": "Используйте до 64 букв, цифр, точек, дефисов или знаков подчёркивания; регистр важен. Без точки в начале, в конце и двух подряд.",
   "A manual name is only as private as you make it.": "Имя, выбранное вручную, приватно настолько, насколько вы его сделаете.",
   "Shorter tokens are easier to guess; 26 is the default.": "Короткие токены легче угадать; по умолчанию 26.",
   "Create batch": "Пакетное создание",

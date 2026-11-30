@@ -27,16 +27,22 @@ test('masked addresses receive Bcc mail, reply without the primary address, and 
     await dialog.getByLabel('Description', { exact: true }).fill('Shopping');
     await dialog.getByLabel('Website', { exact: true }).fill('https://shop.example/signup');
     await dialog.getByRole('group', { name: 'Address mode', exact: true }).getByRole('button', { name: 'Custom', exact: true }).click();
-    await dialog.getByLabel('Masked address', { exact: true }).fill('shop');
-    await expect(dialog.getByLabel('Full address', { exact: true })).toHaveValue('shop@e2e.test');
+    await dialog.getByLabel('Masked address', { exact: true }).fill('john.doe');
+    await expect(dialog.getByLabel('Full address', { exact: true })).toHaveValue('john.doe@e2e.test');
     const created = user.waitForResponse((r) => r.url().endsWith('/api/me/masked-addresses') && r.request().method() === 'POST');
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     const mask = await (await created).json();
-    expect(mask.email).toMatch(/^shop@e2e\.test$/);
+    expect(mask.email).toMatch(/^john\.doe@e2e\.test$/);
     await expect(dialog).toBeHidden();
     const row = user.getByRole('table', { name: 'Masked addresses', exact: true }).getByRole('row').filter({ hasText: mask.email });
     await expect(row).toContainText('shop.example');
     await expect(row).toContainText('Active');
+    // Case is part of the identity: the same letters in another case are a different mask.
+    const upper = await user.request.post('/api/me/masked-addresses', { headers: await auth(user), data: { local_part: 'John.Doe', domain: 'e2e.test' } });
+    expect(upper.ok(), await upper.text()).toBe(true);
+    expect((await upper.json()).email).toBe('John.Doe@e2e.test');
+    const duplicate = await user.request.post('/api/me/masked-addresses', { headers: await auth(user), data: { local_part: 'john.doe', domain: 'e2e.test' } });
+    expect(duplicate.status()).toBe(409);
     const second = await (await user.request.post('/api/me/masked-addresses', { headers: await auth(user), data: { description: 'Other website' } })).json();
     await smtpDeliver('sender@remote.test', mask.email, `From: Sender <sender@remote.test>\nReply-To: mask-recipient@e2e.test\nTo: undisclosed-recipients:;\nCc: ${owner.email}, ${second.email}, colleague@remote.test\nSubject: A private masked message\nDelivered-To: forged@remote.test\n\nPlease reply using the address I wrote to.\n`);
     await user.goto('/mail');
@@ -112,17 +118,17 @@ test('the generated token length is adjustable and batches create many addresses
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     const mask = await (await created).json();
     expect(mask.email).toMatch(/^[a-z2-7]{16}@e2e\.test$/);
-    // A pasted batch: two create, the duplicate is reported per item while the dialog stays open.
+    // A pasted batch: three create, the duplicate is reported per item while the dialog stays open.
     await user.getByRole('button', { name: 'Create batch', exact: true }).click();
     const batch = user.getByRole('dialog');
-    await batch.getByLabel('Masked addresses', { exact: true }).fill('alpha\nbeta\nalpha');
+    await batch.getByLabel('Masked addresses', { exact: true }).fill('alpha\nbeta\nshop.tag\nalpha');
     const batched = user.waitForResponse((r) => r.url().endsWith('/api/me/masked-addresses/batch') && r.request().method() === 'POST');
     await batch.getByRole('button', { name: 'Create batch', exact: true }).click();
     const result = await (await batched).json();
-    expect(result.created).toHaveLength(2);
+    expect(result.created).toHaveLength(3);
     expect(result.failed).toHaveLength(1);
     expect(result.failed[0].input).toBe('alpha');
-    await expect(batch.getByText('2 created, 1 failed.', { exact: true })).toBeVisible();
+    await expect(batch.getByText('3 created, 1 failed.', { exact: true })).toBeVisible();
   } finally { await context.close(); }
 });
 

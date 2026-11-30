@@ -126,7 +126,7 @@ pub async fn update(
             if addr.domain != current.name {
                 return Err(ApiError::bad("the catch-all address must belong to this domain"));
             }
-            Some(addr.to_string())
+            Some(addr.exact_string())
         }
     };
     let mta_sts_mode = match req.mta_sts_mode.as_deref() {

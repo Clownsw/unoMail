@@ -1,7 +1,7 @@
 use crate::common;
 use common::{Api,Client,PASSWORD,TestEnv};
 use serde_json::json;
-use unomail::{auth::Role,directory::{create_account,NewAccount},error::ApiError,masked_email::{self as masks,Batch,Create,Update},smtp::{delivery::{self,Resolution},submit::{self,Outcome,Submission}},util::{Address,now}};
+use unomail::{auth::Role,directory::{create_account,NewAccount},error::ApiError,masked_email::{self as masks,Batch,Create,Update},smtp::{delivery::{self,Resolution,Target},submit::{self,Outcome,Submission}},util::{Address,now}};
 
 async fn setup()->(TestEnv,unomail::auth::Account){let env=TestEnv::start().await;env.domain("example.test").await;let a=env.account("alice@example.test").await;(env,a)}
 
@@ -182,8 +182,13 @@ async fn manual_local_parts_replace_the_generated_suffix_and_never_shadow_reserv
     let (env,a)=setup().await;
     let m=masks::create(&env.app,a.id,Create{local_part:"shop".into(),..Default::default()},"test").await.unwrap();
     assert_eq!(m.email,"shop@example.test");
-    // Character set, length and mutual exclusion are validated before a rate slot is consumed.
-    for local in ["Shop".to_owned(),"shop+tag".to_owned(),"shop-tag".to_owned(),"shop.tag".to_owned(),"a".repeat(65)] {
+    // Dots and hyphens are ordinary characters, and case is part of the identity.
+    for local in ["shop-tag", "shop.tag", "Shop", "SHOP"] {
+        let created=masks::create(&env.app,a.id,Create{local_part:local.into(),..Default::default()},"test").await.unwrap();
+        assert_eq!(created.email,format!("{local}@example.test"));
+    }
+    // `+` stays out: it is the subaddress separator, so a mask containing it is unreachable.
+    for local in ["shop+tag".to_owned(),"a".repeat(65),".shop".into(),"shop.".into(),"sh..op".into()] {
         assert!(masks::create(&env.app,a.id,Create{local_part:local,..Default::default()},"test").await.is_err());
     }
     assert!(masks::create(&env.app,a.id,Create{prefix:"p".into(),local_part:"shop2".into(),..Default::default()},"test").await.is_err());
@@ -200,9 +205,39 @@ async fn manual_local_parts_replace_the_generated_suffix_and_never_shadow_reserv
 }
 
 #[tokio::test]
+async fn mask_local_parts_are_case_sensitive_and_keep_their_spelling_in_the_queue(){
+    let (env,a)=setup().await;
+    let lower=masks::create(&env.app,a.id,Create{local_part:"john.doe".into(),..Default::default()},"test").await.unwrap();
+    let upper=masks::create(&env.app,a.id,Create{local_part:"John.Doe".into(),..Default::default()},"test").await.unwrap();
+    let shout=masks::create(&env.app,a.id,Create{local_part:"JOHN.DOE".into(),..Default::default()},"test").await.unwrap();
+    assert_eq!(lower.email,"john.doe@example.test");
+    assert_eq!(upper.email,"John.Doe@example.test");
+    assert_eq!(shout.email,"JOHN.DOE@example.test");
+
+    // The exact spelling routes to its own mask; a different case is a different address.
+    let exact=Address::parse("John.Doe@example.test").unwrap();
+    assert_eq!(delivery::resolve(&env.app,&exact).await.unwrap(),Resolution::Deliver(vec![Target::Local{account_id:a.id,address:"John.Doe@example.test".into()}]));
+    let other=Address::parse("john.doe@example.test").unwrap();
+    assert_eq!(delivery::resolve(&env.app,&other).await.unwrap(),Resolution::Deliver(vec![Target::Local{account_id:a.id,address:"john.doe@example.test".into()}]));
+    // A spelling nobody owns does not fall back to a case variant.
+    let mixed=Address::parse("John.doe@example.test").unwrap();
+    assert_eq!(delivery::resolve(&env.app,&mixed).await.unwrap(),Resolution::NoSuchUser);
+
+    // Sending identity is exact, and a `+tag` is never the mask itself.
+    assert_eq!(masks::owned(&env.app,a.id,&exact).await.unwrap(),Some(true));
+    let tagged=Address::parse("John.Doe+tag@example.test").unwrap();
+    assert_eq!(masks::owned(&env.app,a.id,&tagged).await.unwrap(),Some(false));
+
+    // The queue keeps the spelling, so a retry still reaches the right mask.
+    let queued=delivery::enqueue(&env.app,"",&exact,"blob",10,Some(a.id)).await.unwrap();
+    let stored:String=sqlx::query_scalar("SELECT recipient FROM queue WHERE id=?").bind(queued).fetch_one(&env.app.db).await.unwrap();
+    assert_eq!(stored,"John.Doe@example.test");
+}
+
+#[tokio::test]
 async fn batches_reject_capacity_whole_and_report_data_problems_per_item(){
     let (env,a)=setup().await;
-    sqlx::query("INSERT INTO masked_account_policy(account_id,max_masks) VALUES(?,6) ON CONFLICT(account_id) DO UPDATE SET max_masks=6").bind(a.id).execute(&env.app.db).await.unwrap();
+    sqlx::query("INSERT INTO masked_account_policy(account_id,max_masks) VALUES(?,8) ON CONFLICT(account_id) DO UPDATE SET max_masks=8").bind(a.id).execute(&env.app.db).await.unwrap();
     // Generated batch of two 16-character tokens.
     let auto=masks::create_batch(&env.app,a.id,Batch{mode:"auto".into(),count:2,length:16,..Default::default()},"test").await.unwrap();
     assert_eq!(auto.created.len(),2);
@@ -214,19 +249,21 @@ async fn batches_reject_capacity_whole_and_report_data_problems_per_item(){
     }
     // A pre-reserved address fails per item with a conflict inside an otherwise good batch.
     masks::create(&env.app,a.id,Create{local_part:"taken".into(),..Default::default()},"test").await.unwrap();
-    // Mixed manual batch: two create; the duplicate, the taken address and the bad charset fail per item.
-    let mixed=masks::create_batch(&env.app,a.id,Batch{mode:"manual".into(),local_parts:"shop\nnews\nshop\ntaken\nBAD\n".into(),..Default::default()},"test").await.unwrap();
-    assert_eq!(mixed.created.len(),2);
-    assert_eq!(mixed.failed.len(),3);
-    assert!(mixed.created.iter().all(|m|["shop@example.test","news@example.test"].contains(&m.email.as_str())));
+    // Mixed manual batch: dots and hyphens create; the duplicate, the taken address and the
+    // bad charsets (uppercase is allowed, a doubled dot is not) fail per item.
+    let mixed=masks::create_batch(&env.app,a.id,Batch{mode:"manual".into(),local_parts:"shop\nnews\nshop.tag\nshop-tag\nshop\ntaken\nbad+tag\nsh..op\n".into(),..Default::default()},"test").await.unwrap();
+    assert_eq!(mixed.created.len(),4);
+    assert_eq!(mixed.failed.len(),4);
+    assert!(mixed.created.iter().all(|m|["shop@example.test","news@example.test","shop.tag@example.test","shop-tag@example.test"].contains(&m.email.as_str())));
     assert!(mixed.failed.iter().any(|(input,e)|input=="shop" && matches!(e,ApiError::BadRequest(_))));
     assert!(mixed.failed.iter().any(|(input,e)|input=="taken" && matches!(e,ApiError::Conflict(_))));
-    assert!(mixed.failed.iter().any(|(input,e)|input=="BAD" && matches!(e,ApiError::BadRequest(_))));
+    assert!(mixed.failed.iter().any(|(input,e)|input=="bad+tag" && matches!(e,ApiError::BadRequest(_))));
+    assert!(mixed.failed.iter().any(|(input,e)|input=="sh..op" && matches!(e,ApiError::BadRequest(_))));
     // The whole quota is spent: a batch of two is refused whole and creates nothing.
     let full=masks::create_batch(&env.app,a.id,Batch{mode:"manual".into(),local_parts:"one\ntwo\n".into(),..Default::default()},"test").await.err().expect("an over-quota batch must fail");
     assert!(matches!(&full,ApiError::Conflict(msg) if msg.contains("would exceed the masked address quota")),"{full}");
     let used:i64=sqlx::query_scalar("SELECT COUNT(*) FROM masked_addresses WHERE account_id=?").bind(a.id).fetch_one(&env.app.db).await.unwrap();
-    assert_eq!(used,5);
+    assert_eq!(used,7);
     // Request-level validation.
     assert!(masks::create_batch(&env.app,a.id,Batch{mode:"auto".into(),..Default::default()},"test").await.is_err());
     assert!(masks::create_batch(&env.app,a.id,Batch{mode:"manual".into(),count:2,local_parts:"x\n".into(),..Default::default()},"test").await.is_err());

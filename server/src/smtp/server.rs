@@ -726,8 +726,8 @@ impl Session {
                 }
                 tx.dsn.recipients.insert(address.to_string().to_ascii_lowercase(), (notify, orcpt));
             }
-            // Named twice, delivered once.
-            if !tx.recipients.iter().any(|(known, _)| *known == address) {
+            // Named twice with the same spelling, delivered once: case is part of a mask's identity.
+            if !tx.recipients.iter().any(|(known, _)| known.exact_string() == address.exact_string()) {
                 tx.recipients.push((address, targets));
             }
         }

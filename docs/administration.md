@@ -210,5 +210,7 @@ Administration → Masked addresses manages a mailbox's masks, quota and allowed
 
 A mailbox with `max_masks=0` is off: no new masks can be created and its existing active masks
 are disabled. Turning it back on does not re-enable individual masks; each address must be
-enabled again. Deleted masks keep their address reserved so it is never reused. Domain
+enabled again. Deleted masks keep their address reserved so it is never reused. Mask local
+parts are case-sensitive (`John.Doe` and `john.doe` are different addresses), may contain
+dots and hyphens, and may not start or end with a dot or contain two dots in a row. Domain
 administrators manage only their own domains. API: [API and command line](api.md#masked-addresses).

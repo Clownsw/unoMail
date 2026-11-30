@@ -26,7 +26,7 @@
   "Regenerate": "Regenerează",
   "Masked address": "Adresă mascată",
   "Full address": "Adresa completă",
-  "Use up to 64 lowercase letters, digits or underscores.": "Folosește până la 64 de litere mici, cifre sau linii de subliniere.",
+  "Use up to 64 letters, digits, dots, hyphens or underscores; case matters. No leading, trailing or double dots.": "Folosește până la 64 de litere, cifre, puncte, cratime sau linii de subliniere; majusculele contează. Fără punct la început, la sfârșit sau două consecutive.",
   "A manual name is only as private as you make it.": "Un nume ales manual este la fel de privat cât îl faci.",
   "Shorter tokens are easier to guess; 26 is the default.": "Tokenurile mai scurte sunt mai ușor de ghicit; 26 este implicit.",
   "Create batch": "Creează lot",

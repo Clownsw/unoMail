@@ -67,7 +67,7 @@ pub async fn resolve(app: &App, recipient: &Address) -> sqlx::Result<Resolution>
         return Ok(Resolution::NotLocal);
     }
     if let Some(owner)=crate::masked_email::resolve(app,recipient).await? {
-        return Ok(match owner{Some(account_id)=>Resolution::Deliver(vec![Target::Local{account_id,address:recipient.without_tag().to_string()}]),None=>Resolution::NoSuchUser});
+        return Ok(match owner{Some(account_id)=>Resolution::Deliver(vec![Target::Local{account_id,address:recipient.without_tag().exact_string()}]),None=>Resolution::NoSuchUser});
     }
     if crate::security::filter::is_trap(app, &recipient.to_string()) {
         return Ok(Resolution::Deliver(vec![Target::Trap]));
@@ -85,7 +85,7 @@ pub async fn resolve(app: &App, recipient: &Address) -> sqlx::Result<Resolution>
     let mut seen: HashSet<String> = HashSet::new();
     let mut pending: Vec<(Address, usize)> = vec![(recipient.clone(), 0)];
     while let Some((addr, depth)) = pending.pop() {
-        if targets.len() >= MAX_ALIAS_TARGETS || !seen.insert(addr.to_string()) {
+        if targets.len() >= MAX_ALIAS_TARGETS || !seen.insert(addr.exact_string()) {
             continue;
         }
         if !is_local_domain(app, &addr.domain).await? {
@@ -93,7 +93,7 @@ pub async fn resolve(app: &App, recipient: &Address) -> sqlx::Result<Resolution>
             continue;
         }
         if let Some(owner) = crate::masked_email::resolve(app,&addr).await? {
-            if let Some(account_id)=owner{targets.push(Target::Local{account_id,address:addr.without_tag().to_string()});}
+            if let Some(account_id)=owner{targets.push(Target::Local{account_id,address:addr.without_tag().exact_string()});}
             continue;
         }
         if let Some(list) = crate::lists::target(app, &addr).await? {
@@ -320,7 +320,7 @@ pub async fn deliver_local(app: &App, d: LocalDelivery<'_>) -> Result<(), StoreE
 
     let mut result: Result<(), StoreError> = Ok(());
     let mask = if let Some(address)=Address::parse(d.recipient){
-        let email=address.without_tag().to_string();
+        let email=address.without_tag().exact_string();
         let reserved:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM address_reservations WHERE email=? AND kind='masked')").bind(&email).fetch_one(&app.db).await?;
         reserved.then_some(email)
     }else{None};
@@ -639,7 +639,7 @@ pub async fn enqueue_via(
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(sender)
-    .bind(recipient.to_string())
+    .bind(recipient.exact_string())
     .bind(&recipient.domain)
     .bind(blob_hash)
     .bind(size as i64)

@@ -60,8 +60,14 @@ pub async fn info(app:&AppState,account:i64) -> Result<Value,ApiError> {
 #[serde(default, deny_unknown_fields)]
 pub struct Create { pub description:String, pub for_domain:String, pub integration_url:String, pub prefix:String, pub local_part:String, pub domain:Option<String>, pub expires_at:Option<i64>, pub enabled:bool }
 impl Default for Create{fn default()->Self{Self{description:String::new(),for_domain:String::new(),integration_url:String::new(),prefix:String::new(),local_part:String::new(),domain:None,expires_at:None,enabled:true}}}
-/// True for a local part a client may choose outright: the mask's full local part.
-fn valid_local_part(s:&str)->bool{!s.is_empty() && s.len()<=64 && s.bytes().all(|b|b.is_ascii_lowercase()||b.is_ascii_digit()||b==b'_')}
+/// True for a local part a client may choose outright: a case-sensitive dot-atom of
+/// letters, digits, dots, hyphens and underscores. `+` is excluded because it is the
+/// subaddress separator, so a mask containing it could never be reached.
+fn valid_local_part(s:&str)->bool{
+    !s.is_empty() && s.len()<=64
+        && !s.starts_with('.') && !s.ends_with('.') && !s.contains("..")
+        && s.bytes().all(|b|b.is_ascii_alphanumeric()||matches!(b,b'.'|b'_'|b'-'))
+}
 #[derive(Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Update { pub description:Option<String>,pub for_domain:Option<String>,pub integration_url:Option<String>,pub enabled:Option<bool> }
@@ -109,12 +115,12 @@ fn release(account:i64) {release_batch(account,1)}
 pub async fn create(app:&AppState,account:i64,mut input:Create,by:&str) -> Result<Mask,ApiError> {
     let cfg=config(app).await?;
     if !cfg.enabled {return Err(ApiError::bad("creation of masked addresses is disabled"));}
-    if input.prefix.len()>37 || !input.prefix.bytes().all(|b|b.is_ascii_lowercase()||b.is_ascii_digit()||b==b'_') {return Err(ApiError::bad("prefix must be at most 37 lowercase letters, digits or underscores"));}
+    if input.prefix.len()>37 || (!input.prefix.is_empty() && !valid_local_part(&input.prefix)) {return Err(ApiError::bad("prefix must be at most 37 characters: letters, digits, dots, hyphens or underscores, with no leading, trailing or double dot"));}
     // A manual local part replaces the generated suffix entirely and is mutually exclusive
     // with `prefix`, which legacy clients (JMAP, CLI) still send.
     if !input.local_part.is_empty() {
         if !input.prefix.is_empty() {return Err(ApiError::bad("prefix and local_part are mutually exclusive"));}
-        if !valid_local_part(&input.local_part) {return Err(ApiError::bad("local part must be 1 to 64 lowercase letters, digits or underscores"));}
+        if !valid_local_part(&input.local_part) {return Err(ApiError::bad("local part must be 1 to 64 letters, digits, dots, hyphens or underscores, with no leading, trailing or double dot"));}
     }
     if input.expires_at.is_some_and(|t|t<=now() || t>253402300799) {return Err(ApiError::bad("expiration must be a future UTC date"));}
     let description=clean(&input.description,200)?; let for_domain=website(&input.for_domain)?; let url=link(&input.integration_url)?;
@@ -166,7 +172,7 @@ pub async fn create_batch(app:&AppState,account:i64,input:Batch,by:&str) -> Resu
             if s.is_empty() {continue;}
             if items.len()>=MAX_BATCH as usize {return Err(ApiError::bad(format!("a batch must create at most {MAX_BATCH} masked addresses")));}
             let reason=if !seen.insert(s.to_owned()) {Some("duplicate in this batch")}
-                else if !valid_local_part(s) {Some("local part must be 1 to 64 lowercase letters, digits or underscores")}
+                else if !valid_local_part(s) {Some("local part must be 1 to 64 letters, digits, dots, hyphens or underscores, with no leading, trailing or double dot")}
                 else {None};
             items.push((s.to_owned(),reason));
         }
@@ -291,7 +297,7 @@ pub async fn disable_all(app:&AppState,account:i64)->Result<(),ApiError>{
 /// None: not a mask; Some(None): reserved but inactive/deleted; Some(owner): live mask.
 /// Plus tags resolve to the same mask and inherit its denial, never to catch-all.
 pub async fn resolve(app:&crate::app::App,address:&Address)->sqlx::Result<Option<Option<i64>>>{
-    let email=address.without_tag().to_string();
+    let email=address.without_tag().exact_string();
     let reserved:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM address_reservations WHERE email=? AND kind='masked')").bind(&email).fetch_one(&app.db).await?;
     if !reserved {return Ok(None);}
     let owner=sqlx::query_scalar("SELECT m.account_id FROM masked_addresses m JOIN accounts a ON a.id=m.account_id JOIN domains d ON d.id=m.domain_id WHERE m.email=? AND m.enabled=1 AND (m.expires_at IS NULL OR m.expires_at>?) AND a.enabled=1 AND d.enabled=1")
@@ -300,7 +306,7 @@ pub async fn resolve(app:&crate::app::App,address:&Address)->sqlx::Result<Option
 }
 pub async fn owned(app:&crate::app::App,account:i64,address:&Address)->sqlx::Result<Option<bool>> {
     // Sending from tagged variants is not permitted: a mask's exact address is its identity.
-    Ok(resolve(app,address).await?.map(|owner|owner==Some(account) && address.local==address.without_tag().local))
+    Ok(resolve(app,address).await?.map(|owner|owner==Some(account) && address.exact_local()==address.without_tag().exact_local()))
 }
 pub async fn delivery_addresses(app:&crate::app::App,account:i64,message:i64)->sqlx::Result<Vec<String>>{
     sqlx::query_scalar("SELECT x.email FROM message_mask_delivery x JOIN messages m ON m.id=x.message_id WHERE m.id=? AND m.account_id=? ORDER BY x.email").bind(message).bind(account).fetch_all(&app.db).await

@@ -20,7 +20,7 @@ DELETE        /api/me/masked-addresses/tokens/{id}
 | `description`, `for_domain`, `enabled` | ✓ | ✓ |
 | `integration_url` (HTTPS) | ✓ | ✓ |
 | `prefix`, `domain` | ✓ | |
-| `local_part` (the full local part, `[a-z0-9_]`, 1–64; mutually exclusive with `prefix`) | ✓ | |
+| `local_part` (the full local part, `[A-Za-z0-9._-]`, 1–64, dot-atom, case-sensitive; mutually exclusive with `prefix`) | ✓ | |
 | `expires_at` (Unix seconds or `null`) | ✓ | |
 
 A manual `local_part` replaces the generated suffix entirely: the address is
@@ -28,8 +28,12 @@ A manual `local_part` replaces the generated suffix entirely: the address is
 address reserved, so a manual address can never be recreated. Without `local_part` the
 address is `prefix` plus a random 26-character token, as before.
 
+Local parts are case-sensitive: `John.Doe` and `john.doe` are two different addresses, and
+the spelling is preserved everywhere. A local part may not start or end with a dot or
+contain two dots in a row, and `+` is not allowed because it is the subaddress separator.
+
 The batch call shares one metadata set and creates either `{"mode":"auto","count":1..20,"length":16..64}`
-or `{"mode":"manual","local_parts":"one per line"}`. It answers
+or `{"mode":"manual","local_parts":"one per line"}` (same character rules). It answers
 `{"created":[mask],"failed":[{"input","error":{code,message}}]}`: quota and hourly-rate
 shortages reject the whole batch (409/429) before anything is written, while charset problems,
 duplicates and reservation conflicts are reported per item.

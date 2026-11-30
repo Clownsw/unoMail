@@ -26,7 +26,7 @@
   "Regenerate": "Opnieuw genereren",
   "Masked address": "Gemaskeerd adres",
   "Full address": "Volledig adres",
-  "Use up to 64 lowercase letters, digits or underscores.": "Gebruik tot 64 kleine letters, cijfers of lage streepjes.",
+  "Use up to 64 letters, digits, dots, hyphens or underscores; case matters. No leading, trailing or double dots.": "Gebruik tot 64 letters, cijfers, punten, koppeltekens of lage streepjes; hoofdletters en kleine letters verschillen. Geen punt aan het begin, aan het einde of twee na elkaar.",
   "A manual name is only as private as you make it.": "Een handmatige naam is zo privé als je hem maakt.",
   "Shorter tokens are easier to guess; 26 is the default.": "Kortere codes zijn makkelijker te raden; 26 is de standaard.",
   "Create batch": "Batch maken",

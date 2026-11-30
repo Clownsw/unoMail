@@ -217,13 +217,19 @@ async fn save_identity(state: &AppState, session: &Session, id: Option<i64>, inp
     if primary && input.smtp.is_some() {
         return Err(ApiError::bad("your own address is always sent by this server"));
     }
+    // A mask's identity is its exact spelling; every other address is stored folded.
+    let email = if crate::masked_email::owned(state, session.account.id, &address).await? == Some(true) {
+        address.exact_string()
+    } else {
+        address.to_string()
+    };
     // An address that sends through its own SMTP server has one server, shared by all of the
     // identities with that address: SMTP clients name only the address, not the identity.
     let sibling: Option<IdentityRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {IDENTITY_COLUMNS} FROM identities WHERE account_id = ? AND email = ? AND smtp_host IS NOT NULL AND id != ? ORDER BY id LIMIT 1"
     )))
     .bind(session.account.id)
-    .bind(address.to_string())
+    .bind(&email)
     .bind(id.unwrap_or(0))
     .fetch_optional(&state.db)
     .await?;
@@ -270,7 +276,6 @@ async fn save_identity(state: &AppState, session: &Session, id: Option<i64>, inp
         return Err(ApiError::bad("this address belongs to another mailbox on this server"));
     }
 
-    let email = address.to_string();
     let mut tx = state.db.begin().await?;
     if input.is_default {
         sqlx::query("UPDATE identities SET is_default = 0 WHERE account_id = ?").bind(session.account.id).execute(&mut *tx).await?;
