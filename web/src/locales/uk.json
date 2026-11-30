@@ -2471,5 +2471,13 @@
   "Tracking parameters": "Параметри відстеження",
   "Use a phishing domain list": "Використовувати список фішингових доменів",
   "Warn in the web client": "Попереджати у вебклієнті",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Попередження про посилання на відомі фішингові сайти й видалення параметрів відстеження (utm_source, fbclid, …) з посилань у листах, показаних у вебклієнті."
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Попередження про посилання на відомі фішингові сайти й видалення параметрів відстеження (utm_source, fbclid, …) з посилань у листах, показаних у вебклієнті.",
+  "{{name}} Admin": "{{name}} Admin",
+  "{{name}} can't be reached": "{{name}} недоступний",
+  "Page settings": "Налаштування сторінки",
+  "Site name": "Назва сайту",
+  "Footer": "Нижній колонтитул",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "Показується на вкладці браузера, на сторінці входу та в привітаннях поштових протоколів. Лише текст: cookie, ключі та назви плагінів не змінюються.",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "Використовується вкладкою браузера, сторінкою входу, бічною навігацією та привітаннями серверів.",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "Під час показу {year} і {site_name} замінюються; залиште порожнім, щоб приховати колонтитул."
 }

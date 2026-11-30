@@ -19,6 +19,7 @@ import { BUILT_IN_SKINS, buildTheme, sanitizeSkin, type Skin } from './ui/skins'
 
 import { chosenLanguage, isRtl, setLanguage } from './i18n';
 import { readLocal, writeLocal } from './lib/storage';
+import { loadSite } from './lib/site';
 import { isUnreachable, ProblemPage } from './ui/ProblemPage';
 const LOGOUT_PENDING = 'unomail.logoutPending';
 const reloadPage = () => window.location.reload();
@@ -164,6 +165,12 @@ export function App() {
     setLogoutPending(false);
     accountChannel?.postMessage('signed-out');
   }, [clearSession]);
+
+  useEffect(() => {
+    // The sign-in page and the tab title show the site name, and they do so before there is a
+    // session: ask for it here, in parallel with the session check below.
+    void loadSite();
+  }, []);
 
   useEffect(() => {
     setUnauthorizedHandler(clearSession);

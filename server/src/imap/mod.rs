@@ -730,7 +730,13 @@ impl Session {
             }
             "NOOP" | "CHECK" => Ok(format!("{command} completed")),
             "ID" => {
-                self.line("* ID (\"name\" \"unoMail\")").await?;
+                // A literal when the name cannot be a quoted string (a non-ASCII character, a
+                // quote or a backslash), as IMAP's grammar requires; `string` picks.
+                let runtime = self.app.rt();
+                let mut out = b"* ID (\"name\" ".to_vec();
+                string(&mut out, runtime.site_name.as_bytes());
+                out.extend_from_slice(b")\r\n");
+                self.send(&out).await?;
                 Ok("ID completed".into())
             }
             "LOGOUT" => {

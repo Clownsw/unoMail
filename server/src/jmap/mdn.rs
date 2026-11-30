@@ -92,13 +92,14 @@ async fn send_one(ctx: &Context<'_>, spec: &Value) -> Result<i64, Value> {
          Content-Type: multipart/report; report-type=disposition-notification; boundary=\"{boundary}\"\r\n\r\n\
          --{boundary}\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n{text}\r\n\r\n\
          --{boundary}\r\nContent-Type: message/disposition-notification\r\n\r\n\
-         Reporting-UA: {host}; unoMail\r\nFinal-Recipient: rfc822; {me}\r\n",
+         Reporting-UA: {host}; {site}\r\nFinal-Recipient: rfc822; {me}\r\n",
         subject = spec["subject"].as_str().map(sanitize_line).unwrap_or_else(|| format!("Read: {}", sanitize_line(&subject))),
         date = rfc2822_now(),
         id = random_token(),
         domain = me.domain,
         auto = if action == "automatic-action" { "auto-replied" } else { "no" },
         host = ctx.app.cfg.hostname,
+        site = crate::util::sanitize_line(&ctx.app.rt().site_name),
     );
     if let Some(original) = original_id {
         out.push_str(&format!("Original-Message-ID: <{}>\r\n", sanitize_line(&original)));

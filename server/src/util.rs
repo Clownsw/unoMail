@@ -193,6 +193,12 @@ pub fn sanitize_line(s: &str) -> String {
     s.chars().filter(|c| !c.is_control()).take(500).collect()
 }
 
+/// Puts `text` in a protocol quoted string: `\` and `"` escaped and no line break, so the value
+/// cannot end the line early. Used where a name goes into an IMAP or ManageSieve response.
+pub fn quoted(text: &str) -> String {
+    format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\"").replace(['\r', '\n'], " "))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

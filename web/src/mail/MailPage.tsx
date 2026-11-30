@@ -54,6 +54,7 @@ import { parseQuery, withScope } from './searchQuery';
 
 import { t, uiLocale } from '../i18n';
 import { readLocal, writeLocal } from '../lib/storage';
+import { useSite } from '../lib/site';
 import { DialogButtons } from '../admin/common';
 const PAGE_SIZE = 50;
 
@@ -74,6 +75,7 @@ const BULK_KINDS = new Set<string>(['archive', 'unarchive', 'junk', 'notSpam', '
 
 export default function MailPage() {
   const { account } = useAuth();
+  const siteName = useSite().name;
   const navigate = useNavigate();
   const params = useParams();
   const [mailboxSlug, threadId] = (params['*'] ?? '').split('/');
@@ -1016,7 +1018,7 @@ export default function MailPage() {
   return (
     <Box className="um-page" sx={{ height: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
       <TopBar
-        title={t('unoMail')}
+        title={siteName}
         onHome={() => setSearch('')}
         leading={
           compact ? (

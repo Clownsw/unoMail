@@ -2375,5 +2375,13 @@
   "Tracking parameters": "Tracking-Parameter",
   "Use a phishing domain list": "Eine Phishing-Domainliste verwenden",
   "Warn in the web client": "Im Web-Client warnen",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Warnungen vor Links zu bekannten Phishing-Seiten und Entfernen von Tracking-Parametern (utm_source, fbclid, …) aus Links in Nachrichten im Web-Client."
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Warnungen vor Links zu bekannten Phishing-Seiten und Entfernen von Tracking-Parametern (utm_source, fbclid, …) aus Links in Nachrichten im Web-Client.",
+  "{{name}} Admin": "{{name}} Admin",
+  "{{name}} can't be reached": "{{name}} ist nicht erreichbar",
+  "Page settings": "Seiteneinstellungen",
+  "Site name": "Seitenname",
+  "Footer": "Fußzeile",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "Erscheint im Browser-Tab, auf der Anmeldeseite und in den Begrüßungen der Mail-Protokolle. Nur Text: Cookies, Schlüssel und Plug-in-Namen ändern sich nicht.",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "Wird im Browser-Tab, auf der Anmeldeseite, in der Seitennavigation und in den Begrüßungen der Server verwendet.",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "{year} und {site_name} werden beim Anzeigen ersetzt; leer lassen, um die Fußzeile auszublenden."
 }

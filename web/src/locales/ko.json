@@ -2327,5 +2327,13 @@
   "Tracking parameters": "추적 매개변수",
   "Use a phishing domain list": "피싱 도메인 목록 사용",
   "Warn in the web client": "웹 클라이언트에서 경고",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "알려진 피싱 사이트로 가는 링크에 대한 경고와 웹 클라이언트에 표시되는 메시지 링크의 추적 매개변수(utm_source, fbclid 등) 제거."
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "알려진 피싱 사이트로 가는 링크에 대한 경고와 웹 클라이언트에 표시되는 메시지 링크의 추적 매개변수(utm_source, fbclid 등) 제거.",
+  "{{name}} Admin": "{{name}} 관리",
+  "{{name}} can't be reached": "{{name}}에 연결할 수 없습니다",
+  "Page settings": "페이지 설정",
+  "Site name": "사이트 이름",
+  "Footer": "바닥글",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "브라우저 탭, 로그인 페이지, 메일 프로토콜 인사말에 표시됩니다. 텍스트만: 쿠키, 키, 플러그인 이름은 바뀌지 않습니다.",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "브라우저 탭, 로그인 페이지, 사이드 탐색, 서버 인사말에 사용됩니다.",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "표시될 때 {year}와 {site_name}이(가) 바뀝니다. 비워 두면 바닥글을 숨깁니다."
 }

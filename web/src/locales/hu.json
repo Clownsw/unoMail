@@ -2375,5 +2375,13 @@
   "Tracking parameters": "Követő paraméterek",
   "Use a phishing domain list": "Adathalász domainlista használata",
   "Warn in the web client": "Figyelmeztetés a webes kliensben",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Figyelmeztetés ismert adathalász oldalakra mutató hivatkozásokra, és a követő paraméterek (utm_source, fbclid, …) eltávolítása a webes kliensben megjelenített üzenetek hivatkozásaiból."
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Figyelmeztetés ismert adathalász oldalakra mutató hivatkozásokra, és a követő paraméterek (utm_source, fbclid, …) eltávolítása a webes kliensben megjelenített üzenetek hivatkozásaiból.",
+  "{{name}} Admin": "{{name}} Admin",
+  "{{name}} can't be reached": "Az {{name}} nem érhető el",
+  "Page settings": "Oldalbeállítások",
+  "Site name": "Webhely neve",
+  "Footer": "Lábléc",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "A böngészőlapban, a bejelentkező oldalon és a levelezési protokollok üdvözléseiben jelenik meg. Csak szöveg: a cookie-k, a kulcsok és a beépülő modulok nevei nem változnak.",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "A böngészőlap, a bejelentkező oldal, az oldalsó navigáció és a szerverek üdvözlései használják.",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "Megjelenítéskor a {year} és a {site_name} helyére a rendszer beírja az értéket; hagyja üresen a lábléc elrejtéséhez."
 }

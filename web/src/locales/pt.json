@@ -2423,5 +2423,13 @@
   "Tracking parameters": "Parâmetros de rastreio",
   "Use a phishing domain list": "Usar uma lista de domínios de phishing",
   "Warn in the web client": "Avisar no cliente web",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Avisos sobre links para sites de phishing conhecidos e remoção de parâmetros de rastreio (utm_source, fbclid, …) dos links das mensagens mostradas no cliente web."
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Avisos sobre links para sites de phishing conhecidos e remoção de parâmetros de rastreio (utm_source, fbclid, …) dos links das mensagens mostradas no cliente web.",
+  "{{name}} Admin": "{{name}} Admin",
+  "{{name}} can't be reached": "Não é possível acessar o {{name}}",
+  "Page settings": "Definições da página",
+  "Site name": "Nome do site",
+  "Footer": "Rodapé",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "Mostrado no separador do navegador, na página de início de sessão e nas saudações dos protocolos de correio. Apenas texto: os cookies, as chaves e os nomes dos plugins não mudam.",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "Usado pelo separador do navegador, pela página de início de sessão, pela navegação lateral e pelas saudações dos servidores.",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "{year} e {site_name} são substituídos ao mostrar; deixe vazio para ocultar o rodapé."
 }

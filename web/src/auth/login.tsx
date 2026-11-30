@@ -10,6 +10,7 @@ import { Captcha } from './captcha';
 import { autofillAvailable, forgetUnknownPasskey, type PasskeyAnswer, passkeysAvailable, type RequestOptions, signWithPasskey, wasDismissed } from './webauthn';
 
 import { currentLanguage, LANGUAGES, setLanguage, t } from '../i18n';
+import { useSite } from '../lib/site';
 import { Copyright, Logo, useTitle } from '../ui/shell';
 /** The second step of a sign-in: a code from the authenticator app, a passkey, or a recovery code. */
 function SecondStep({ challenge, onDone, onCancel }: { challenge: SecondFactorChallenge; onDone: (data: { account: Account; csrf_token: string }) => void; onCancel: () => void }) {
@@ -103,6 +104,7 @@ function SecondStep({ challenge, onDone, onCancel }: { challenge: SecondFactorCh
 /** The sign-in page. With `adding`, the user is signed in already and adds another account. */
 export function Login({ adding = false }: { adding?: boolean }) {
   useTitle(adding ? t('Add another account') : t('Sign in'));
+  const { name } = useSite();
   const { login, completeLogin } = useAuth();
   const [challenge, setChallenge] = useState<SecondFactorChallenge | null>(null);
   const navigate = useNavigate();
@@ -269,7 +271,7 @@ export function Login({ adding = false }: { adding?: boolean }) {
               <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 0.5 }}>
                 <Logo size={44} />
                 <Typography variant="h4" component="h1" color="primary" sx={{ fontWeight: 600 }}>
-                  {t('unoMail')}
+                  {name}
                 </Typography>
               </Stack>
               <Typography sx={{ color: 'text.secondary' }}>{adding ? t('Add another account') : t('Sign in to your mailbox')}</Typography>

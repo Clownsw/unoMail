@@ -132,6 +132,25 @@ holds addresses and sizes, never content.
 Skins pasted here are JSON design tokens only, so a skin can't carry CSS or code. The tokens
 are the same as a theme package's; see [Writing themes](theme-development.md).
 
+### Page settings
+
+**Administration → Page settings** holds what every visitor sees of this server before and
+after signing in:
+
+- **Site name** — the browser tab, the sign-in page, the side navigation, the admin panel, the
+  SMTP greeting (`220 … ESMTP <name>`), the IMAP `ID`, the ManageSieve `IMPLEMENTATION` and
+  greeting, the JMAP Sieve `implementation`, the CalDAV and CardDAV realm and the MDN
+  `Reporting-UA`. It is text only: cookies, keys, database and backup file names, the JMAP
+  capability `urn:unomail:…`, the `X-Unomail-*` headers, plug-in imports and manifest names do
+  not change with it, and neither do recovered passwords or passkeys.
+- **Footer** — one line, shown under the sign-in form and at the foot of the navigation.
+  `{year}` and `{site_name}` are replaced when it is shown; an empty line hides the footer.
+
+Both take effect immediately and are stored with the other runtime settings, so they survive a
+restart, a backup and a restore. Downgrading to a version that does not know them drops them (it
+logs a warning and falls back to `unoMail`). Existing calendar exports and already-installed
+PWA labels keep the name they were made with.
+
 ### Plug-ins and themes
 
 Install packages from a git repository at a tag, branch or commit. A plug-in's web part

@@ -150,6 +150,7 @@ const OPERATIONS: &[(&str, &str, &str, &str, &str)] = &[
     ("get", "/api/admin/phishing-list", "settings", "State of the downloaded phishing domain list", "super_admin"),
     ("post", "/api/admin/phishing-list/refresh", "settings", "Download the phishing domain list now", "super_admin"),
     ("get", "/api/admin/update-check", "system", "The running version and the latest unoMail release", "super_admin"),
+    ("get", "/api/site", "system", "Site name and footer, shown before signing in", "public"),
     ("get", "/api/me/vacation", "user", "Out-of-office settings", "user"),
     ("put", "/api/me/vacation", "user", "Update out-of-office settings", "user"),
     ("get", "/health", "monitoring", "Liveness probe", "public"),
@@ -279,7 +280,7 @@ const OPERATIONS: &[(&str, &str, &str, &str, &str)] = &[
     ("post", "/api/me/subscriptions/unsubscribe", "webmail", "Unsubscribe from a sender and hide it from the subscriptions", "user"),
 ];
 
-pub fn document(hostname: &str) -> Value {
+pub fn document(hostname: &str, site: &str) -> Value {
     let mut paths = Map::new();
     for (method, path, tag, summary, role) in OPERATIONS {
         let parameters: Vec<Value> = path
@@ -314,10 +315,10 @@ pub fn document(hostname: &str) -> Value {
     json!({
         "openapi": "3.1.0",
         "info": {
-            "title": "unoMail API",
+            "title": format!("{site} API"),
             // The version of the API description, not of the server: the document is public.
             "version": "1",
-            "description": "Management API of the unoMail server. Sign in with POST /api/auth/login; the session is an HttpOnly cookie and every state-changing request must carry the CSRF token returned at login in the X-CSRF-Token header. Mail access uses JMAP.",
+            "description": format!("Management API of the {site} server. Sign in with POST /api/auth/login; the session is an HttpOnly cookie and every state-changing request must carry the CSRF token returned at login in the X-CSRF-Token header. Mail access uses JMAP."),
         },
         "servers": [{ "url": format!("https://{hostname}") }],
         "paths": paths,
@@ -350,7 +351,7 @@ pub fn document(hostname: &str) -> Value {
 }
 
 pub async fn serve(axum::extract::State(state): axum::extract::State<crate::app::AppState>) -> Json<Value> {
-    Json(document(&state.cfg.hostname))
+    Json(document(&state.cfg.hostname, &state.rt().site_name))
 }
 
 #[cfg(test)]
@@ -359,7 +360,7 @@ mod tests {
 
     #[test]
     fn document_is_well_formed() {
-        let doc = document("mail.example.com");
+        let doc = document("mail.example.com", "unoMail");
         assert_eq!(doc["openapi"], "3.1.0");
         let paths = doc["paths"].as_object().unwrap();
         assert!(paths.len() > 30);
@@ -367,6 +368,9 @@ mod tests {
         assert!(paths["/api/auth/login"]["post"].get("security").is_none());
         assert_eq!(paths["/api/domains"]["post"]["security"][0], json!({ "session": [], "csrf": [] }));
         assert_eq!(paths["/api/domains"]["get"]["security"][0], json!({ "session": [] }));
+        // The branding endpoint is public, and the document is titled with the site name.
+        assert_eq!(doc["info"]["title"], "unoMail API");
+        assert!(paths["/api/site"]["get"].get("security").is_none(), "readable without a session");
         // No duplicate (method, path) pairs in the table.
         let mut seen = std::collections::HashSet::new();
         assert!(OPERATIONS.iter().all(|(m, p, ..)| seen.insert((m, p))));

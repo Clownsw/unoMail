@@ -235,6 +235,17 @@ pub struct Runtime {
     /// The provider's secret for checking answers, stored sealed (not used by ALTCHA).
     #[serde(default)]
     pub captcha_secret_key: String,
+
+    // Branding. Only text a person reads: no cookie, key, plug-in import or stored protocol
+    // value takes its name from here.
+    /// Name shown in the browser tab, on the sign-in page, in the admin panel and in the
+    /// servers' greetings.
+    #[serde(default = "site_name")]
+    pub site_name: String,
+    /// The footer line. `{year}` and `{site_name}` are replaced when it is shown; empty hides
+    /// the footer.
+    #[serde(default = "footer_text")]
+    pub footer_text: String,
 }
 
 fn login_window_mins() -> i64 {
@@ -349,6 +360,18 @@ fn yes() -> bool {
 
 fn thirty() -> i64 {
     30
+}
+
+/// The name the server calls itself in anything a person reads. It is not an identifier: the
+/// keys, cookies and plug-in imports below keep their own names.
+fn site_name() -> String {
+    "unoMail".into()
+}
+
+/// The footer line with its placeholders, so a renamed site still gets the year and its name
+/// without the administrator editing either.
+fn footer_text() -> String {
+    "© {year} {site_name} by riko.dev".into()
 }
 
 impl Runtime {
@@ -516,6 +539,17 @@ impl Runtime {
         if self.captcha_site_key.len() > 200 || !self.captcha_site_key.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b)) {
             return Err("invalid captcha site key".into());
         }
+        // Both texts go on one line: the SMTP greeting, the IMAP ID and the tab title cannot
+        // carry a line break (see the servers' reply functions), so a control character is
+        // refused here rather than stripped later.
+        let name = self.site_name.trim();
+        if name.is_empty() || name != self.site_name.as_str() || name.chars().count() > 64 || name.chars().any(char::is_control) {
+            return Err("the site name must be 1 to 64 characters on one line, without spaces at either end".into());
+        }
+        let footer = self.footer_text.trim();
+        if footer != self.footer_text.as_str() || footer.chars().count() > 200 || footer.chars().any(char::is_control) {
+            return Err("the footer must be at most 200 characters on one line, without spaces at either end".into());
+        }
         Ok(())
     }
 
@@ -654,6 +688,15 @@ mod tests {
         }))
         .unwrap();
         assert!(old.spam_check_inbound && old.privacy_hide_client_ip && old.strict_from_check && old.log_retention_days == 90 && !old.quarantine_misbehaving);
+        // The branding is absent from those stored settings too: it takes its defaults.
+        assert_eq!((old.site_name.as_str(), old.footer_text.as_str()), ("unoMail", "© {year} {site_name} by riko.dev"));
+
+        // Both texts are free-form, and both keep their length as characters (an emoji is one).
+        let named = base.with_overrides(json!({ "site_name": "Acme ✉ 郵件", "footer_text": "© {year} {site_name}" }).as_object().unwrap()).unwrap();
+        assert_eq!(named.site_name, "Acme ✉ 郵件");
+        assert!(base.with_overrides(json!({ "site_name": "字".repeat(64) }).as_object().unwrap()).is_ok());
+        assert!(base.with_overrides(json!({ "footer_text": "" }).as_object().unwrap()).is_ok(), "an empty footer hides it");
+        assert!(base.with_overrides(json!({ "site_name": "\"quoted\" \\ backslash" }).as_object().unwrap()).is_ok(), "escaped where it is used, not refused");
 
         // A hosted captcha is used only once both keys are entered; ALTCHA needs none.
         assert!(base.with_overrides(json!({ "captcha_provider": "turnstile", "captcha_site_key": "0x4AAA" }).as_object().unwrap()).unwrap().captcha().is_none());
@@ -695,6 +738,13 @@ mod tests {
             json!({ "clean_url_params": ["a=b"] }),
             json!({ "clean_url_prefixes": [""] }),
             json!({ "clean_url_exempt_domains": ["not a domain"] }),
+            json!({ "site_name": "" }),
+            json!({ "site_name": "  Acme  " }),
+            json!({ "site_name": "Acme\r\n250 OK" }),
+            json!({ "site_name": "字".repeat(65) }),
+            json!({ "footer_text": "two\nlines" }),
+            json!({ "footer_text": "字".repeat(201) }),
+            json!({ "footer_text": " trailing " }),
         ] {
             assert!(base.with_overrides(bad.as_object().unwrap()).is_err(), "{bad}");
         }

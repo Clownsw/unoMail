@@ -33,6 +33,7 @@ pub mod mailboxes;
 pub mod avatar;
 pub mod calendar;
 pub mod signin;
+pub mod site;
 pub mod smime;
 pub mod snooze;
 pub mod storage;
@@ -419,6 +420,9 @@ async fn acme_challenge(State(state): State<AppState>, axum::extract::Path(token
 
 pub fn router(state: AppState) -> Router {
     let api = Router::new()
+        // Public: the name and footer the sign-in page and every open tab show, before there
+        // is a session. Nothing else from the server settings is exposed here.
+        .route("/site", get(site::info))
         .route("/auth/login", post(auth::login))
         .route("/auth/logout", post(auth::logout))
         .route("/auth/accounts", get(auth::accounts))

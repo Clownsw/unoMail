@@ -2375,5 +2375,13 @@
   "Tracking parameters": "Spårningsparametrar",
   "Use a phishing domain list": "Använd en lista över nätfiskedomäner",
   "Warn in the web client": "Varna i webbklienten",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Varningar om länkar till kända nätfiskesidor, och borttagning av spårningsparametrar (utm_source, fbclid, …) från länkar i meddelanden som visas i webbklienten."
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Varningar om länkar till kända nätfiskesidor, och borttagning av spårningsparametrar (utm_source, fbclid, …) från länkar i meddelanden som visas i webbklienten.",
+  "{{name}} Admin": "{{name}} Admin",
+  "{{name}} can't be reached": "{{name}} går inte att nå",
+  "Page settings": "Sidinställningar",
+  "Site name": "Webbplatsens namn",
+  "Footer": "Sidfot",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "Visas i webbläsarfliken, på inloggningssidan och i hälsningarna för e-postprotokollen. Endast text: cookies, nycklar och insticksnamn ändras inte.",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "Används av webbläsarfliken, inloggningssidan, sidnavigeringen och servrarnas hälsningar.",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "{year} och {site_name} ersätts vid visning; lämna tomt för att dölja sidfoten."
 }

@@ -108,6 +108,16 @@ GET  /plugin-auth/callback                       where OAuth providers return pl
 
 Both serve only enabled packages at their installed commit.
 
+### Public settings
+
+```text
+GET  /api/site    {"name": "…", "footer": "…"}
+```
+
+The site name and footer line (Administration → Page settings). Public, no session: the
+sign-in page and the browser tab show them before anyone signs in. Nothing else from the server
+settings is included.
+
 ## Server commands
 
 The binary runs the server when started without a command.

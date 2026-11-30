@@ -334,6 +334,42 @@ async fn runtime_settings_apply_immediately_and_strict_tls_can_be_enforced() {
 }
 
 #[tokio::test]
+async fn the_site_name_and_footer_reach_the_sign_in_page_and_the_greeting() {
+    let (env, api) = admin_env().await;
+    env.account("bob@example.org").await;
+
+    // Public: the sign-in page needs it before anyone signs in.
+    assert_eq!(Api::new(&env).get("/api/site").await.body, json!({ "name": "unoMail", "footer": "© {year} {site_name} by riko.dev" }));
+
+    // Only the super administrator may change it.
+    assert_eq!(Api::logged_in(&env, "bob@example.org").await.patch("/api/settings", json!({ "site_name": "Acme" })).await.status, StatusCode::FORBIDDEN);
+
+    let changed = api.patch("/api/settings", json!({ "site_name": "Acme Mail", "footer_text": "" })).await;
+    assert_eq!(changed.status, StatusCode::OK, "{}", changed.text);
+    assert_eq!(Api::new(&env).get("/api/site").await.body, json!({ "name": "Acme Mail", "footer": "" }));
+
+    // A connection opened now is greeted with the new name; one opened earlier keeps its line.
+    let mut c = Client::connect(env.mx).await;
+    assert_eq!(c.read_reply().await, "220 mail.test.example ESMTP Acme Mail");
+
+    // A name that would end the reply early is refused, not stripped.
+    assert_eq!(api.patch("/api/settings", json!({ "site_name": "Acme\r\n250 OK" })).await.status, StatusCode::BAD_REQUEST);
+    assert_eq!(api.patch("/api/settings", json!({ "site_name": "  Acme  " })).await.status, StatusCode::BAD_REQUEST);
+    assert_eq!(api.patch("/api/settings", json!({ "site_name": "" })).await.status, StatusCode::BAD_REQUEST);
+
+    // Stored, so a restart reads it back.
+    let stored = unomail::settings::load(&env.app.db, &env.app.cfg).await.unwrap();
+    assert_eq!((stored.site_name.as_str(), stored.footer_text.as_str()), ("Acme Mail", ""));
+
+    // Null resets to the built-in default.
+    let reset = api.patch("/api/settings", json!({ "site_name": null, "footer_text": null })).await;
+    assert_eq!(reset.body["values"]["site_name"], "unoMail");
+    assert_eq!(reset.body["values"]["footer_text"], "© {year} {site_name} by riko.dev");
+    let mut c = Client::connect(env.mx).await;
+    assert_eq!(c.read_reply().await, "220 mail.test.example ESMTP unoMail");
+}
+
+#[tokio::test]
 async fn mailboxes_can_be_imported_over_imap_and_from_a_maildir() {
     let (env, api) = admin_env().await;
     let source = env.account("old@example.org").await;
