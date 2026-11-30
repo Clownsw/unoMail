@@ -229,7 +229,9 @@ async fn mask_local_parts_are_case_sensitive_and_keep_their_spelling_in_the_queu
     assert_eq!(masks::owned(&env.app,a.id,&tagged).await.unwrap(),Some(false));
 
     // The queue keeps the spelling, so a retry still reaches the right mask.
-    let queued=delivery::enqueue(&env.app,"",&exact,"blob",10,Some(a.id)).await.unwrap();
+    let body=b"queued mask";
+    let hash=env.app.store.put_blob(body).await.unwrap();
+    let queued=delivery::enqueue(&env.app,"",&exact,&hash,body.len(),Some(a.id)).await.unwrap();
     let stored:String=sqlx::query_scalar("SELECT recipient FROM queue WHERE id=?").bind(queued).fetch_one(&env.app.db).await.unwrap();
     assert_eq!(stored,"John.Doe@example.test");
 }
