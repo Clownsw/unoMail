@@ -34,7 +34,10 @@ test('masked addresses receive Bcc mail, reply without the primary address, and 
     const mask = await (await created).json();
     expect(mask.email).toMatch(/^john\.doe@e2e\.test$/);
     await expect(dialog).toBeHidden();
-    const row = user.getByRole('table', { name: 'Masked addresses', exact: true }).getByRole('row').filter({ hasText: mask.email });
+    // `hasText` matches strings case-insensitively, and here another case is another mask
+    // (`John.Doe@e2e.test` below), so anchor the row on the exact, case-sensitive action label.
+    const row = user.getByRole('table', { name: 'Masked addresses', exact: true }).getByRole('row')
+      .filter({ has: user.getByRole('button', { name: `Delete ${mask.email}`, exact: true }) });
     await expect(row).toContainText('shop.example');
     await expect(row).toContainText('Active');
     // Case is part of the identity: the same letters in another case are a different mask.
