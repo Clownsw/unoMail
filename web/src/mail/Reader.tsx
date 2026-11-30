@@ -598,7 +598,9 @@ export function Reader({ emails, accountId, ownEmail, inboxId, onBack, place, on
   const [newLabel, setNewLabel] = useState('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const last = emails?.[emails.length - 1];
-  useEffect(() => setExpanded(last ? { [last.id]: true } : {}), [last?.id]);
+  // A refresh can add, drop or reorder messages (a discarded draft leaves the thread), changing
+  // the last id. Open the newest message without collapsing the ones the reader already opened.
+  useEffect(() => { if (last) setExpanded((state) => ({ ...state, [last.id]: true })); }, [last?.id]);
 
   // A label counts as applied when every message of the conversation carries it.
   const applied = emails && emails.length > 0 ? labelsOf(emails[0]).filter((label) => emails.every((e) => e.keywords[label])) : [];
