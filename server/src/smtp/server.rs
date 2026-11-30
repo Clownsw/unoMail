@@ -221,7 +221,9 @@ impl Session {
         }
         self.app.daily.add(Metric::ConnectionValid);
         let protocol = if self.mode == Mode::Lmtp { "LMTP" } else { "ESMTP" };
-        self.reply(&format!("220 {} {protocol} unoMail", self.app.cfg.hostname)).await?;
+        // The name is validated on the way in (`settings::Runtime::validate`): one line, no
+        // control character, so it cannot end this reply early.
+        self.reply(&format!("220 {} {protocol} {}", self.app.cfg.hostname, self.app.rt().site_name)).await?;
 
         loop {
             if self.errors >= MAX_ERRORS {

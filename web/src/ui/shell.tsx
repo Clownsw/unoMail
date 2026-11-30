@@ -11,7 +11,7 @@ import Mail from '@mui/icons-material/Mail';
 import Settings from '@mui/icons-material/Settings';
 import SettingsBrightness from '@mui/icons-material/SettingsBrightness';
 import { Avatar, Link, type SxProps, type Theme, Badge, Box, Divider, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Menu, MenuItem, Paper, Stack, SwipeableDrawer, ToggleButton, ToggleButtonGroup, Tooltip, Typography, useMediaQuery } from '@mui/material';
-import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useAppearance, useAuth } from '../app';
 import { pendingCount } from '../mail/outbox';
@@ -19,6 +19,7 @@ import { pendingCount } from '../mail/outbox';
 import { useFeature } from '../lib/plugins';
 import { chosenLanguage, LANGUAGES, setLanguage, t } from '../i18n';
 import { updatePrefs } from '../lib/prefs';
+import { renderFooter, useSite } from '../lib/site';
 import { ABOVE_SWIPE, SWIPE } from '../lib/swipe';
 /** Account menu shown in the top-right corner of every page. */
 /** A round picture for an account: its first letter, in a colour of its own. */
@@ -164,9 +165,10 @@ function AccountMenu() {
   );
 }
 
-/** Sets the browser tab title: the given parts, most specific first, then "unoMail". */
+/** Sets the browser tab title: the given parts, most specific first, then the site name. */
 export function useTitle(...parts: (string | null | undefined | false)[]) {
-  const title = [...parts.filter(Boolean), 'unoMail'].join(' · ');
+  const { name } = useSite();
+  const title = [...parts.filter(Boolean), name].join(' · ');
   useEffect(() => {
     document.title = title;
   }, [title]);
@@ -174,14 +176,25 @@ export function useTitle(...parts: (string | null | undefined | false)[]) {
 
 /** The copyright line under the sign-in form and at the foot of the side navigation. */
 export function Copyright({ placement, sx, className }: { placement: 'login' | 'sidebar' | 'settings' | 'admin'; sx?: SxProps<Theme>; className?: string }) {
+  const { name, footer } = useSite();
+  const text = renderFooter(footer, name);
+  if (!text) return null;
   // The link sends no referrer, so the campaign tags say where the visit came from.
   const href = `https://riko.dev/?utm_source=unomail&utm_medium=referral&utm_campaign=copyright&utm_content=${placement}`;
+  // `riko.dev` stays a link wherever the administrator left it in the line.
+  const parts = text.split('riko.dev');
   return (
     <Typography variant="caption" component="p" className={className} sx={[{ color: 'text.secondary', opacity: 0.8 }, ...(Array.isArray(sx) ? sx : [sx])]}>
-      © {new Date().getFullYear()} unoMail by{' '}
-      <Link href={href} target="_blank" rel="nofollow noreferrer noopener" color="inherit" underline="hover">
-        riko.dev
-      </Link>
+      {parts.map((part, index) => (
+        <Fragment key={index}>
+          {part}
+          {index < parts.length - 1 && (
+            <Link href={href} target="_blank" rel="nofollow noreferrer noopener" color="inherit" underline="hover">
+              riko.dev
+            </Link>
+          )}
+        </Fragment>
+      ))}
     </Typography>
   );
 }

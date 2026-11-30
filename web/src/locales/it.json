@@ -2423,5 +2423,13 @@
   "Tracking parameters": "Parametri di tracciamento",
   "Use a phishing domain list": "Usa un elenco di domini di phishing",
   "Warn in the web client": "Avvisa nel client web",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Avvisi sui link a siti di phishing noti e rimozione dei parametri di tracciamento (utm_source, fbclid, …) dai link dei messaggi mostrati nel client web."
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Avvisi sui link a siti di phishing noti e rimozione dei parametri di tracciamento (utm_source, fbclid, …) dai link dei messaggi mostrati nel client web.",
+  "{{name}} Admin": "{{name}} Admin",
+  "{{name}} can't be reached": "Impossibile raggiungere {{name}}",
+  "Page settings": "Impostazioni della pagina",
+  "Site name": "Nome del sito",
+  "Footer": "Piè di pagina",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "Mostrati nella scheda del browser, nella pagina di accesso e nei saluti dei protocolli di posta. Solo testo: cookie, chiavi e nomi dei plug-in non cambiano.",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "Usati dalla scheda del browser, dalla pagina di accesso, dalla navigazione laterale e dai saluti dei server.",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "{year} e {site_name} vengono sostituiti quando viene mostrato; lascia vuoto per nascondere il piè di pagina."
 }

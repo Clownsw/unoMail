@@ -2327,5 +2327,13 @@
   "Tracking parameters": "トラッキングパラメーター",
   "Use a phishing domain list": "フィッシングドメインのリストを使う",
   "Warn in the web client": "Web クライアントで警告する",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "既知のフィッシングサイトへのリンクに関する警告と、Web クライアントで表示されるメッセージのリンクからのトラッキングパラメーター（utm_source、fbclid など）の削除。"
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "既知のフィッシングサイトへのリンクに関する警告と、Web クライアントで表示されるメッセージのリンクからのトラッキングパラメーター（utm_source、fbclid など）の削除。",
+  "{{name}} Admin": "{{name}} 管理",
+  "{{name}} can't be reached": "{{name}} に接続できません",
+  "Page settings": "ページ設定",
+  "Site name": "サイト名",
+  "Footer": "フッター",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "ブラウザーのタブ、サインインページ、メールプロトコルの挨拶に表示されます。テキストのみ：Cookie、鍵、プラグイン名は変わりません。",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "ブラウザーのタブ、サインインページ、サイドナビゲーション、サーバーの挨拶で使われます。",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "表示時に {year} と {site_name} が置き換わります。空にするとフッターを表示しません。"
 }

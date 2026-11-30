@@ -2471,5 +2471,13 @@
   "Tracking parameters": "Sledovacie parametre",
   "Use a phishing domain list": "Používať zoznam phishingových domén",
   "Warn in the web client": "Varovať vo webovom klientovi",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Varovania pred odkazmi na známe phishingové stránky a odstraňovanie sledovacích parametrov (utm_source, fbclid, …) z odkazov v správach zobrazených vo webovom klientovi."
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Varovania pred odkazmi na známe phishingové stránky a odstraňovanie sledovacích parametrov (utm_source, fbclid, …) z odkazov v správach zobrazených vo webovom klientovi.",
+  "{{name}} Admin": "{{name}} Admin",
+  "{{name}} can't be reached": "{{name}} nie je dostupný",
+  "Page settings": "Nastavenia stránky",
+  "Site name": "Názov stránky",
+  "Footer": "Päta",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "Zobrazuje sa na karte prehliadača, na prihlasovacej stránke a v pozdravoch poštových protokolov. Iba text: súbory cookie, kľúče a názvy zásuvných modulov sa nemenia.",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "Používa ho karta prehliadača, prihlasovacia stránka, bočná navigácia a pozdravy serverov.",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "Pri zobrazení sa {year} a {site_name} nahradia; ponechajte prázdne na skrytie päty."
 }

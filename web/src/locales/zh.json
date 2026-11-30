@@ -2327,5 +2327,13 @@
   "Tracking parameters": "跟踪参数",
   "Use a phishing domain list": "使用钓鱼域名列表",
   "Warn in the web client": "在网页客户端中警告",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "针对指向已知钓鱼网站的链接发出警告，并从网页客户端显示的邮件链接中移除跟踪参数（utm_source、fbclid 等）。"
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "针对指向已知钓鱼网站的链接发出警告，并从网页客户端显示的邮件链接中移除跟踪参数（utm_source、fbclid 等）。",
+  "{{name}} Admin": "{{name}} 管理",
+  "{{name}} can't be reached": "无法连接 {{name}}",
+  "Page settings": "页面设置",
+  "Site name": "站点名称",
+  "Footer": "页脚",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "显示在浏览器标签页、登录页和邮件协议的问候语中。仅限文字：Cookie、密钥和插件名称不会改变。",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "用于浏览器标签页、登录页、侧边导航和服务器问候语。",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "显示时替换 {year} 和 {site_name}；留空则不显示页脚。"
 }

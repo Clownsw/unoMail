@@ -2423,5 +2423,13 @@
   "Tracking parameters": "Parámetros de rastreo",
   "Use a phishing domain list": "Usar una lista de dominios de phishing",
   "Warn in the web client": "Avisar en el cliente web",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Avisos sobre enlaces a sitios de phishing conocidos y eliminación de parámetros de rastreo (utm_source, fbclid, …) de los enlaces de los mensajes mostrados en el cliente web."
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Avisos sobre enlaces a sitios de phishing conocidos y eliminación de parámetros de rastreo (utm_source, fbclid, …) de los enlaces de los mensajes mostrados en el cliente web.",
+  "{{name}} Admin": "{{name}} Admin",
+  "{{name}} can't be reached": "No se puede acceder a {{name}}",
+  "Page settings": "Ajustes de la página",
+  "Site name": "Nombre del sitio",
+  "Footer": "Pie de página",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "Se muestra en la pestaña del navegador, en la página de inicio de sesión y en los saludos de los protocolos de correo. Solo texto: las cookies, las claves y los nombres de los complementos no cambian.",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "Se usa en la pestaña del navegador, la página de inicio de sesión, la navegación lateral y los saludos de los servidores.",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "Al mostrarse se sustituyen {year} y {site_name}; déjalo vacío para ocultar el pie de página."
 }

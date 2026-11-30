@@ -12,6 +12,7 @@ use crate::{
     auth::{self, Account, AuthError, Protocol},
     net::{Conn, ReadError},
     sieve::{self, Stored},
+    util::quoted,
 };
 
 const LOGIN_TIMEOUT: Duration = Duration::from_secs(60);
@@ -35,11 +36,6 @@ impl Token {
             Token::Atom(_) => None,
         }
     }
-}
-
-/// Quotes a string for a response.
-fn quoted(text: &str) -> String {
-    format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\"").replace(['\r', '\n'], " "))
 }
 
 /// Splits one line into tokens. A trailing literal marker `{n}` / `{n+}` is returned as its
@@ -115,7 +111,7 @@ impl Session {
     }
 
     fn capabilities(&self) -> String {
-        let mut out = String::from("\"IMPLEMENTATION\" \"unoMail\"\r\n");
+        let mut out = format!("\"IMPLEMENTATION\" {}\r\n", quoted(&self.app.rt().site_name));
         // Credentials only over TLS.
         out.push_str(if self.conn.is_tls() && self.account.is_none() { "\"SASL\" \"PLAIN\"\r\n" } else { "\"SASL\" \"\"\r\n" });
         out.push_str(&format!("\"SIEVE\" {}\r\n", quoted(&sieve::SUPPORTED.join(" "))));
@@ -154,7 +150,7 @@ impl Session {
     }
 
     async fn run(mut self) -> std::io::Result<()> {
-        let greeting = format!("{}OK \"unoMail ManageSieve ready\"\r\n", self.capabilities());
+        let greeting = format!("{}OK {}\r\n", self.capabilities(), quoted(&format!("{} ManageSieve ready", self.app.rt().site_name)));
         self.send(&greeting).await?;
         loop {
             if self.errors >= MAX_ERRORS {

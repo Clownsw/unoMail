@@ -63,3 +63,7 @@
 - Gravatar receives a hash of the sender's address. Set `UNOMAIL_GRAVATAR=off` to disable it.
 - Mailing lists have no archive or digests.
 - Snooze and scheduled send are checked every 30 and 2 seconds.
+- The site name from **Page settings** is not everywhere: `<title>` and the "needs JavaScript"
+  note in `index.html`, the PWA manifest and an installed app's label keep the name they were
+  built or installed with. Before the first answer arrives the tab shows the last name this
+  browser saw (or `unoMail`).

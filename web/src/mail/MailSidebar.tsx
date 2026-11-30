@@ -29,6 +29,7 @@ import type { Account } from '../lib/api';
 import { t } from '../i18n';
 import type { SidebarLink } from '../lib/plugins';
 import { FeatureGate, itemIcon, PluginSlot, usePluginPages } from '../plugins/Slot';
+import { useSite } from '../lib/site';
 import { Copyright, Logo } from '../ui/shell';
 import { folderName, type Mailbox } from './jmapClient';
 
@@ -70,6 +71,7 @@ export function MailSidebar({
   /** In the icon strip an entry has no visible text: name it for screen readers and show it in a tooltip. */
   const named = (name: string) => (mini ? { 'aria-label': name } : {});
   const pages = usePluginPages('app.navigation');
+  const siteName = useSite().name;
   const tip = (name: string, item: ReactElement) => (mini ? <Tooltip key={item.key ?? undefined} title={name} placement="right">{item}</Tooltip> : item);
   return (
     <Box
@@ -94,7 +96,7 @@ export function MailSidebar({
       {compact ? (
         <Typography variant="h6" color="primary" noWrap sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1.25, px: 1.5, mb: 2, flexShrink: 0 }}>
           <Logo size={32} />
-          unoMail
+          {siteName}
         </Typography>
       ) : (
         <Fab variant={mini ? 'circular' : 'extended'} color="primary" aria-label={t('Compose')} onClick={onCompose} sx={{ m: mini ? 0 : 1, mb: 2, flexShrink: 0, alignSelf: mini ? 'center' : 'flex-start' }}>

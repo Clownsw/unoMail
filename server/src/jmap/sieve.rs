@@ -267,10 +267,11 @@ pub async fn validate(ctx: &mut Context<'_>, args: &Map<String, Value>) -> Metho
     Ok(json!({ "accountId": account_id(ctx.account), "error": error }))
 }
 
-/// The `urn:ietf:params:jmap:sieve` capability of an account.
-pub fn capability() -> Value {
+/// The `urn:ietf:params:jmap:sieve` capability of an account. `name` is the site name, which
+/// is a label here (RFC 9661): nothing compares it.
+pub fn capability(name: &str) -> Value {
     json!({
-        "implementation": "unoMail",
+        "implementation": name,
         "maxSizeScriptName": 64,
         "maxSizeScript": MAX_SCRIPT,
         "maxNumberScripts": MAX_SCRIPTS,

@@ -242,7 +242,7 @@ async fn session_object(State(state): State<AppState>, user: JmapUser) -> Result
                     blob::CAPABILITY: blob::capability(state.rt().max_message_size),
                     principals::CAPABILITY: principals::capability(&user.account),
                     principals::OWNER_CAPABILITY: principals::owner_capability(&user.account),
-                    "urn:ietf:params:jmap:sieve": sieve::capability(),
+                    "urn:ietf:params:jmap:sieve": sieve::capability(&state.rt().site_name),
                     "urn:ietf:params:jmap:contacts": { "maxAddressBooksPerCard": 1, "mayCreateAddressBook": false },
                     "urn:ietf:params:jmap:calendars": calendar_caps,
                 },

@@ -26,6 +26,7 @@ import { AppPasswordsCard, ThunderbirdCard, TwoStepCard } from './Security';
 import { SmartReplySettings, SummaryCardsSettings } from './SummaryCards';
 import { MaskedAddresses } from './MaskedEmail';
 import { useFeature } from '../lib/plugins';
+import { useSite } from '../lib/site';
 import { PluginView, usePluginPages } from '../plugins/Slot';
 import Extension from '@mui/icons-material/Extension';
 
@@ -126,6 +127,7 @@ interface Sending {
 
 export default function SettingsPage() {
   useTitle(t('Settings'));
+  const siteName = useSite().name;
   const [params, setParams] = useSearchParams();
   const showMasked = useFeature('masked-email');
   const showTemplates = useFeature('templates');
@@ -274,7 +276,7 @@ export default function SettingsPage() {
   const active = sections.find((section) => section.id === params.get('tab')) ?? sections[0];
   return (
     <SideNavPage
-      title={t('unoMail')}
+      title={siteName}
       navLabel={t('Settings sections')}
       heading={t('Settings')}
       placement="settings"

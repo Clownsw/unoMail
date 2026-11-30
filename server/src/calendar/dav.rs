@@ -70,8 +70,19 @@ async fn still_valid(state: &AppState, account: &Account, credential: &str) -> b
     }
 }
 
-fn unauthorized() -> Response {
-    (StatusCode::UNAUTHORIZED, [(header::WWW_AUTHENTICATE, "Basic realm=\"unoMail\", charset=\"UTF-8\"")], "authentication required").into_response()
+fn unauthorized(state: &AppState) -> Response {
+    let challenge = format!("Basic realm=\"{}\", charset=\"UTF-8\"", realm(&state.rt().site_name));
+    let value = HeaderValue::from_str(&challenge).unwrap_or_else(|_| HeaderValue::from_static("Basic realm=\"unoMail\", charset=\"UTF-8\""));
+    let mut response = (StatusCode::UNAUTHORIZED, "authentication required").into_response();
+    let _ = response.headers_mut().insert(header::WWW_AUTHENTICATE, value);
+    response
+}
+
+/// The `realm` of a challenge: a header cannot carry a line break or a non-ASCII character, so
+/// anything else is dropped and `"` and `\` are escaped as the quoted-string grammar wants.
+fn realm(name: &str) -> String {
+    let ascii: String = crate::util::sanitize_line(name).chars().filter(char::is_ascii).collect();
+    ascii.replace('\\', "\\\\").replace('"', "\\\"")
 }
 
 async fn authenticate(state: &AppState, headers: &HeaderMap, ip: std::net::IpAddr) -> Result<Account, Response> {
@@ -82,7 +93,7 @@ async fn authenticate(state: &AppState, headers: &HeaderMap, ip: std::net::IpAdd
         .and_then(|b64| STANDARD.decode(b64.trim()).ok())
         .and_then(|bytes| String::from_utf8(bytes).ok())
         .and_then(|pair| pair.split_once(':').map(|(user, password)| (user.trim().to_lowercase(), password.to_owned())));
-    let Some((user, password)) = credentials else { return Err(unauthorized()) };
+    let Some((user, password)) = credentials else { return Err(unauthorized(state)) };
     let key = sha256_hex(format!("{user}\0{password}").as_bytes());
     let cached = VERIFIED.get(&key);
     if let Some((id, credential)) = cached
@@ -105,7 +116,7 @@ async fn authenticate(state: &AppState, headers: &HeaderMap, ip: std::net::IpAdd
             Ok(account)
         }
         Err(AuthError::RateLimited) => Err((StatusCode::TOO_MANY_REQUESTS, "too many failed attempts").into_response()),
-        Err(_) => Err(unauthorized()),
+        Err(_) => Err(unauthorized(state)),
     }
 }
 

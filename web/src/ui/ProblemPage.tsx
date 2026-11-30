@@ -4,6 +4,7 @@ import { Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/ma
 import { useEffect, useState } from 'react';
 import { ApiError } from '../lib/api';
 import { t } from '../i18n';
+import { useSite } from '../lib/site';
 import { Logo } from './shell';
 
 /** Whether an error means the server could not be reached, rather than a fault of the page. */
@@ -24,6 +25,7 @@ const CHECK_EVERY_MS = 5000;
  */
 export function ProblemPage({ kind, onRetry }: { kind: 'unreachable' | 'failed'; onRetry: () => void }) {
   const [checking, setChecking] = useState(false);
+  const siteName = useSite().name;
 
   useEffect(() => {
     if (kind !== 'unreachable') return;
@@ -62,7 +64,7 @@ export function ProblemPage({ kind, onRetry }: { kind: 'unreachable' | 'failed';
             </Box>
           </Box>
           <Typography variant="h5" component="h1">
-            {unreachable ? t("unoMail can't be reached") : t('Something went wrong')}
+            {unreachable ? t("{{name}} can't be reached", { name: siteName }) : t('Something went wrong')}
           </Typography>
           <Typography sx={{ color: 'text.secondary' }}>
             {unreachable

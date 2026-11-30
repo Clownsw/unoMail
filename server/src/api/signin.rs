@@ -344,7 +344,7 @@ pub async fn totp_setup(State(state): State<AppState>, session: Session) -> Json
     if stored.rows_affected() == 0 {
         return Err(ApiError::Conflict("an authenticator app is already set up; turn it off first".into()));
     }
-    let issuer = session.account.email.rsplit_once('@').map_or("unoMail", |(_, domain)| domain).to_owned();
+    let issuer = session.account.email.rsplit_once('@').map_or_else(|| state.rt().site_name.clone(), |(_, domain)| domain.to_owned());
     Ok(Json(json!({ "secret": secret, "uri": twofactor::otpauth_uri(&issuer, &session.account.email, &secret) })))
 }
 
@@ -402,7 +402,7 @@ pub async fn passkey_start(State(state): State<AppState>, session: Session, Json
     let challenge = state.challenges.issue(&format!("register:{}", session.account.id));
     Ok(Json(json!({
         "challenge": b64url(&challenge),
-        "rp": { "id": rp.id, "name": "unoMail" },
+        "rp": { "id": rp.id, "name": state.rt().site_name.clone() },
         "user": { "id": b64url(&user_handle(session.account.id)), "name": session.account.email, "displayName": if session.account.display_name.is_empty() { &session.account.email } else { &session.account.display_name } },
         "pubKeyCredParams": [{ "type": "public-key", "alg": -7 }, { "type": "public-key", "alg": -8 }, { "type": "public-key", "alg": -257 }],
         "timeout": 120_000,

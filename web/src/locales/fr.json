@@ -2423,5 +2423,13 @@
   "Tracking parameters": "Paramètres de pistage",
   "Use a phishing domain list": "Utiliser une liste de domaines d’hameçonnage",
   "Warn in the web client": "Avertir dans le client web",
-  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Avertissements sur les liens vers des sites d’hameçonnage connus, et retrait des paramètres de pistage (utm_source, fbclid, …) des liens des messages affichés dans le client web."
+  "Warnings about links to known phishing sites, and removal of tracking parameters (utm_source, fbclid, …) from links in messages shown in the web client.": "Avertissements sur les liens vers des sites d’hameçonnage connus, et retrait des paramètres de pistage (utm_source, fbclid, …) des liens des messages affichés dans le client web.",
+  "{{name}} Admin": "{{name}} Admin",
+  "{{name}} can't be reached": "{{name}} est injoignable",
+  "Page settings": "Paramètres de la page",
+  "Site name": "Nom du site",
+  "Footer": "Pied de page",
+  "Shown in the browser tab, on the sign-in page and in the greetings of the mail protocols. Text only: cookies, keys and plug-in names do not change.": "Affiché dans l’onglet du navigateur, sur la page de connexion et dans les messages d’accueil des protocoles de messagerie. Texte uniquement : les cookies, les clés et les noms des extensions ne changent pas.",
+  "Used by the browser tab, the sign-in page, the side navigation and the servers’ greetings.": "Utilisé par l’onglet du navigateur, la page de connexion, la navigation latérale et les messages d’accueil des serveurs.",
+  "{year} and {site_name} are replaced when it is shown; leave it empty to hide the footer.": "{year} et {site_name} sont remplacés à l’affichage ; laissez vide pour masquer le pied de page."
 }
