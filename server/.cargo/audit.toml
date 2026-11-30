@@ -19,4 +19,13 @@ ignore = [
     # who wrote it. Decryption and signing happen in the browser (openpgp.js). Remove once pgp
     # moves to crypto-bigint 0.7.
     "RUSTSEC-2026-0387",
+    # RUSTSEC-2026-0620 (curve25519-dalek < 5.1.0: scalar multiplication bug in the AVX-512
+    # backend). The advisory only reaches a build that selects the AVX-512 backend: for
+    # 4.0.0-4.1.3 that needs a nightly compiler and a CPU with avx512ifma and avx512vl. Every
+    # artifact here is built on stable (CI and the release workflow pin `toolchain: stable`;
+    # the image uses rust:1-alpine), and the serial, fiat and AVX2 backends are unaffected.
+    # curve25519-dalek 4.1.3 arrives only through pgp 0.21.1, the latest release, which pins
+    # ^4.1.3; moving to 5.1.0 needs ed25519-dalek 3 and x25519-dalek 3, which rpgp does not use
+    # yet. Remove when pgp moves to the 5.x generation.
+    "RUSTSEC-2026-0620",
 ]
